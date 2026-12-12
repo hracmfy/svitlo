@@ -1,0 +1,46 @@
+# Updates the site every 3 hours on GitHub's servers: collects data, rebuilds data/ and index.html,
+# and replaces the branch with a single fresh commit (so the repository does not grow with every run).
+name: Оновлення даних
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"   # UTC: 00:23, 03:23 … 21:23 (Kyiv +2)
+  workflow_dispatch:
+    inputs:
+      ioda:
+        description: "Перечитати IODA (інакше лише у вечірньому запуску)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Збір і перерахунок
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -I -X utf8 pipeline/code/run.py . ${{ inputs.ioda && '--ioda' || '' }}
+
+      - name: Публікація
+        run: |
+          git config user.name "svitlo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan snapshot
+          git add -A
+          git commit -q -m "Оновлення даних $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push -f origin snapshot:main

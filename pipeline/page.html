@@ -1,0 +1,1563 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* VOICE work: newspaper graphics desk, calm and dense
+   IDEA a dispatcher's log turned into a region-by-time grid
+   PICTURE heatmap: regions as rows, months/weeks/days as columns, darker = longer without power
+   COLOUR dashboard tokens; one blue sequential ramp; three series colours for the national stack
+   TYPE dashboard serif for title and big numbers, sans for the rest
+   LAYOUT title + finding, controls row, figures row, heatmap full width, national stack, ranked table, method notes */
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:400;font-display:swap;src:url(__UPLOAD_URL_OF__golos-cyr-400.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:400;font-display:swap;src:url(__UPLOAD_URL_OF__golos-lat-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:600;font-display:swap;src:url(__UPLOAD_URL_OF__golos-cyr-600.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:600;font-display:swap;src:url(__UPLOAD_URL_OF__golos-lat-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:700;font-display:swap;src:url(__UPLOAD_URL_OF__golos-cyr-700.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:700;font-display:swap;src:url(__UPLOAD_URL_OF__golos-lat-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:600;font-display:swap;src:url(__UPLOAD_URL_OF__unbounded-cyr-600.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:600;font-display:swap;src:url(__UPLOAD_URL_OF__unbounded-lat-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.ow{display:grid;gap:var(--cds-gap-lg);font-family:"Golos Text",var(--font-anthropic-sans),system-ui,sans-serif}
+.ow h1{font-family:"Unbounded","Golos Text",sans-serif;font-weight:600;font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.ow h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.ow .hd{display:grid;gap:6px}
+.ow .hd-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.ow .hd h1{font-size:clamp(22px,2.6vw,28px);line-height:1.15}
+.ow .lede{font-size:16px;margin:0;max-width:none}
+.ow .facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ow .facts b{color:var(--color-fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ow .facts a{color:inherit}
+.ow .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.ow .ctrl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.ow .ctrl select{min-height:40px;font-size:15px}
+.ow .fig{position:relative}
+.ow .heat{min-height:560px}
+.ow .nat{min-height:260px}
+.ow svg text{font-size:12px;fill:var(--cds-text-secondary)}
+.ow .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:13px;line-height:1.45;min-width:13em;z-index:3}
+.ow .tip b{font-variant-numeric:tabular-nums}
+.ow .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.ow .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.ow .scroll{overflow-x:auto}
+.ow table{border-collapse:collapse;width:100%;font-size:14px}
+.ow th,.ow td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ow th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.ow th:first-child,.ow td:first-child{text-align:left}
+.ow td .bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:var(--sw);margin-right:8px;vertical-align:1px}
+.ow details{font-size:15px;max-width:75ch}
+.ow details li{margin-bottom:6px}
+.ow .warn{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+@media (max-width:600px){.ow .heat{min-height:520px}.ow th,.ow td{padding:6px 4px;font-size:13px}}
+.ow .pick{min-height:0}
+.ow .pick:empty{display:none}
+.ow .chip{display:inline-flex;align-items:center;gap:8px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:6px;padding:4px 6px 4px 12px;font-size:14px}
+.ow .chip button{min-width:32px;min-height:32px;border:0;border-radius:4px;background:transparent;color:var(--color-fg);cursor:pointer;font-size:16px}
+.ow .chip button:focus-visible{outline:2px solid var(--color-fg)}
+.ow .mapbox{min-height:min(415px,62vw);max-width:620px}
+.ow #map .ramp{max-width:620px}
+.ow .hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.ow .hrow h2{margin:0}
+.ow .seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:6px;padding:2px;background:var(--color-panel)}
+.ow .seg button{min-height:36px;padding:0 14px;border:0;border-radius:4px;background:transparent;color:var(--color-fg-muted);font:inherit;font-size:14px;cursor:pointer}
+.ow .seg button[aria-pressed=true]{background:var(--color-bg);color:var(--color-fg);box-shadow:0 0 0 1px var(--color-border-line)}
+.ow .seg button:focus-visible,.ow .mini:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.ow .minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:var(--cds-gap-sm)}
+.ow .mini{display:grid;gap:2px;text-align:left;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 10px;color:var(--color-fg);font:inherit;cursor:pointer;min-width:0}
+.ow .mini.on{box-shadow:0 0 0 2px var(--color-fg)}
+.ow .mini .mt{font-weight:600;font-size:14px}
+.ow .mini .ms{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ow .mini .mbox{min-height:90px}
+.ow .mapbox path{cursor:pointer;stroke:var(--color-bg);stroke-width:1.2}
+.ow .mapbox path.on{stroke:var(--color-fg);stroke-width:2.5}
+.ow .mapbox text{pointer-events:none;font-variant-numeric:tabular-nums}
+.ow .ramp{display:flex;align-items:center;gap:8px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px}
+.ow .ramp i{display:inline-block;width:160px;height:10px;border-radius:3px}
+.ow .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-lg)}
+.ow .hrs{min-height:240px}
+.ow .sea{min-height:300px}
+.ow .atk{min-height:280px}
+.ow .dmb{min-height:560px}
+.ow .jump{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.ow .jump a{color:inherit;text-underline-offset:3px}
+.ow .parth{font-family:"Unbounded","Golos Text",sans-serif;font-weight:600;font-size:clamp(18px,2vw,21px);letter-spacing:-.01em;margin:var(--cds-gap-md) 0 0;padding-top:var(--cds-gap-md);border-top:1px solid var(--color-border-line)}
+.ow .fbar{position:sticky;top:0;z-index:5;background:var(--color-bg);padding:6px 0 10px;border-bottom:1px solid var(--color-border-line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.ow .fbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm)}
+.ow .fbar-row select{min-height:40px;font-size:15px}
+.ow #today{scroll-margin-top:8px}
+.ow #period,.ow #trends,.ow #check{scroll-margin-top:8px}
+.ow section{scroll-margin-top:72px}
+.ow .hd a{color:inherit}
+@media (max-width:600px){.ow .fbar-row{width:100%}.ow .fbar-row>.sub{display:none}.ow .fbar-row select{flex:1 1 40%;min-width:0;font-size:14px}.ow .fbar{padding:6px 0 8px}}
+.ow .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border-line);margin-top:4px}
+.ow .tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--color-fg-muted);font:inherit;font-size:15px;cursor:pointer}
+.ow .tabs button[aria-selected=true]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:600}
+.ow .tabs button:focus-visible,.ow .daynav button:focus-visible{outline:2px solid var(--color-fg);outline-offset:-2px}
+.ow .tab{display:grid;gap:var(--cds-gap-lg)}
+.ow .tab[hidden]{display:none}
+.ow .tab>.parth:first-child{border-top:0;margin-top:0;padding-top:0}
+.ow .daynav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ow .daynav .arrow{min-width:40px;min-height:40px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-panel);color:var(--color-fg);font-size:18px;cursor:pointer}
+.ow .daynav input{min-height:40px;font:inherit;font-size:15px;padding:0 8px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg)}
+@media print{.ow .tabs,.ow .daynav{display:none}}
+.ow .val{min-height:280px}
+.ow .realg{min-height:520px}
+.ow .dayg{min-height:560px}
+.ow .badge{font-size:11px;font-weight:600}
+.ow .cmp{min-height:440px}
+.ow #real a{color:inherit}
+.ow .realg text.in{font-size:11px;pointer-events:none}
+.ow .rbar{min-height:560px}
+.ow tr[data-key]{cursor:pointer}
+.ow tr.on td{background:var(--color-panel)}
+/* 2026-12 refresh: key figures row, map + ranked list, calmer small multiples, day legend */
+.ow .parth{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0}
+.ow .seg,.ow .daynav>*{flex:none}
+.ow .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:var(--color-border-line);border-block:1px solid var(--color-border-line);margin:2px 0 0}
+.ow .kpi{background:var(--color-bg);padding:12px 14px 14px;display:grid;align-content:start;gap:4px}
+@media (min-width:700px){.ow .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.ow .kpi:first-child{padding-left:0}}
+@media (max-width:420px){.ow .kpi{padding:10px 10px 12px}.ow .kpi .kn{font-size:13px}}
+.ow .kpi .kl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ow .kpi .kv{font-family:"Unbounded","Golos Text",sans-serif;font-weight:600;font-size:clamp(22px,2.4vw,28px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ow .kpi .kv small{font-family:"Golos Text",sans-serif;font-size:15px;font-weight:600;margin-left:4px;color:var(--color-fg-muted)}
+.ow .kpi .kn{font-size:14px;color:var(--color-fg)}
+.ow .kpi.alert .kv{color:var(--s3)}
+.ow #today{display:grid;gap:12px}
+.ow #today .hrow h2{margin:0}
+.ow .daynote{font-size:15px;margin:0;color:var(--color-fg-muted);max-width:110ch}
+.ow .daynote b{color:var(--color-fg);font-weight:600}
+.ow .daylegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ow .daylegend .ramp{margin:0}
+.ow .daylegend .ramp i{width:120px}
+.ow .daylegend .mk{display:inline-flex;align-items:center;gap:6px}
+.ow .daylegend .mk::before{content:"";width:2px;height:14px;background:var(--color-fg)}
+.ow .daylegend .em{color:var(--s3);font-weight:600}
+.ow .mapwrap{display:grid;gap:var(--cds-gap-lg);align-items:start}
+@media (min-width:900px){.ow .mapwrap{grid-template-columns:minmax(0,620px) minmax(240px,1fr)}}
+.ow .rk{display:grid;gap:14px;align-content:start}
+.ow .rk h3{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--color-fg-muted)}
+.ow .rk ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ow .rk button{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:34px;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--color-fg);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.ow .rk button:hover{background:var(--color-panel)}
+.ow .rk button.on{background:var(--color-panel);font-weight:600}
+.ow .rk button:focus-visible{outline:2px solid var(--color-fg);outline-offset:-2px}
+.ow .rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ow .rk .tr{height:8px;border-radius:4px;background:var(--cds-chart-grid);overflow:hidden}
+.ow .rk .tr i{display:block;height:100%;border-radius:4px;background:var(--rk-c,var(--s1))}
+.ow .rk .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ow .rk .diff{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:2px 6px 0}
+.ow .minis{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 12px}
+.ow .mini{background:transparent;border:1px solid transparent;padding:8px 8px 4px}
+.ow .mini:hover{background:var(--color-panel)}
+.ow .mini.on{background:var(--color-panel);box-shadow:none;border-color:var(--color-fg)}
+.ow tr[data-key]:hover td{background:var(--color-panel)}
+.ow .week{display:grid;gap:16px 32px;align-items:start}
+.ow .week:empty{display:none}
+@media (min-width:860px){.ow .week{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}.ow .wk-n{grid-column:1/-1}}
+.ow .week h3{font-size:14px;font-weight:600;margin:0 0 6px;color:var(--color-fg-muted)}
+.ow .wk-ch{display:flex;align-items:flex-end;gap:3px;height:96px;padding-top:18px}
+.ow .wk-b{position:relative;flex:1 1 0;min-width:4px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--s1) 38%,var(--color-bg))}
+.ow .wk-b.on{background:var(--s1)}
+.ow .wk-b.na{background:var(--cds-chart-grid)}
+.ow .wk-b i{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:600;color:var(--color-fg);white-space:nowrap;padding-bottom:2px;font-variant-numeric:tabular-nums}
+.ow .wk-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--color-fg-muted);margin-top:4px;border-top:1px solid var(--color-border-line);padding-top:3px}
+.ow .wk-l button{grid-template-columns:minmax(0,1fr) auto 3.2em}
+.ow .wk-was{font-size:13px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ow .wk-l .v{text-align:right}
+.ow .wk-l .v.up{color:var(--s3)}
+.ow .wk-l .v.down{color:var(--s4)}
+.ow .qt td.qx{white-space:normal;text-align:left;min-width:16em;color:var(--color-fg-muted);font-size:13px}
+.ow .qt td:nth-child(4){white-space:normal;text-align:left;min-width:12em}
+.ow .qt td:nth-child(4) a{color:inherit;text-underline-offset:3px}
+.ow .qt th:nth-child(4),.ow .qt th:nth-child(5),.ow .qt th:nth-child(7){text-align:left}
+.ow .qt td:nth-child(6) a{color:inherit;text-underline-offset:3px}
+.ow .qt .qgap{color:var(--s3);font-weight:600}
+.ow .qt td.qs{text-align:left;font-weight:600}
+.ow .qt td.qs.ok{color:var(--s4)}
+.ow .qt td.qs.bad{color:var(--s3)}
+.ow .qt td.qs.na{color:var(--color-fg-muted);font-weight:400}
+@media (max-width:600px){.ow .qt td{white-space:normal;text-align:left}.ow .qt tr{display:grid;padding-block:10px;border-bottom:1px solid var(--color-border-line)}.ow .qt thead{display:none}.ow .qt td{border:0;padding:2px 0}.ow .qt td::before{content:attr(data-l) ": ";color:var(--color-fg-muted)}.ow .qt td:first-child{font-weight:600}.ow .qt td:first-child::before{content:none}}
+.ow .wk-n{margin:0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ow .week .diff{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+</style>
+
+<div class="ow">
+  <header class="hd" id="top">
+    <h1>Без світла по регіонах України</h1>
+    <p class="sub">Скільки часу не було світла в кожній області — за графіками обленерго, дописами Укренерго, датчиками Світлобота й даними IODA. Дані до <b data-draw="maxd" data-source="kpi" data-field="last_date" data-row="0">—</b>. <a href="#method">Як рахується</a></p>
+    <nav class="tabs" role="tablist" aria-label="Розділи сторінки">
+      <button type="button" role="tab" data-tab="today" aria-controls="tab-today" aria-selected="true">Сьогодні</button>
+      <button type="button" role="tab" data-tab="period" aria-controls="tab-period" aria-selected="false" tabindex="-1">За період</button>
+      <button type="button" role="tab" data-tab="trends" aria-controls="tab-trends" aria-selected="false" tabindex="-1">Сезони й атаки</button>
+      <button type="button" role="tab" data-tab="check" aria-controls="tab-check" aria-selected="false" tabindex="-1">Перевірка даних</button>
+      <button type="button" role="tab" data-tab="method" aria-controls="tab-method" aria-selected="false" tabindex="-1">Методика</button>
+    </nav>
+  </header>
+
+
+  <div class="tab" id="tab-today" role="tabpanel" aria-label="Сьогодні">
+  <section id="today">
+    <div class="hrow">
+      <h2>Відключення по областях за день</h2>
+      <div class="daynav">
+        <button type="button" class="arrow" data-step="-1" aria-label="Попередній день">‹</button>
+        <input type="date" id="daypick" data-draw="daypick" data-source="day_summary" aria-label="День" min="2022-10-01">
+        <button type="button" class="arrow" data-step="1" aria-label="Наступний день">›</button>
+        <div class="seg" role="group" aria-label="Швидкий вибір дня">
+          <button type="button" data-day="today" aria-pressed="true">Сьогодні</button>
+          <button type="button" data-day="yesterday" aria-pressed="false">Вчора</button>
+        </div>
+      </div>
+    </div>
+    <div class="kpis" data-draw="daykpi" data-source="day_summary week_view" aria-live="polite"></div>
+    <div class="week" data-draw="week" data-source="week_view"></div>
+    <p class="daynote" data-draw="daysum" data-source="day_summary"></p>
+    <div class="daylegend">
+      <span class="ramp" data-draw="dayramp"></span>
+      <span class="mk">зараз</span>
+      <span><span class="em">аварійні</span> / <span class="em">обстріл</span> — відключення понад графік</span>
+    </div>
+    <div class="fig dayg dash-skeleton" data-draw="daygrid" data-source="day_rows"></div>
+    <p class="sub">Смужка — 24 години доби: що темніше, то більша частка споживачів без світла за графіком. Число — години без світла для середнього споживача; «змін» — скільки разів графік того дня переписували. Неіснуючі черги, які агрегатори показують «зі світлом», не враховано. Графіки станом на <b data-draw="dayasof" data-source="day_summary" data-field="as_of" data-row="0">—</b>; дані оновлюються в будні о 9:30 і 16:30.</p>
+  </section>
+
+  </div>
+
+  <div class="tab" id="tab-period" role="tabpanel" aria-label="За період" hidden>
+  <h2 class="parth" id="period">За обраний період</h2>
+  <div class="fbar">
+    <div class="fbar-row" id="controls">
+      <span class="sub">Показати:</span>
+      <select class="dash-select" id="grain" aria-label="Крок">
+        <option value="month">По місяцях</option>
+        <option value="week">По тижнях</option>
+        <option value="day">По днях</option>
+      </select>
+      <select class="dash-select" id="span" aria-label="Період">
+        <option value="30">30 днів</option>
+        <option value="90">90 днів</option>
+        <option value="season">Цей сезон (з 1.10)</option>
+        <option value="365">12 місяців</option>
+        <option value="all">Увесь час (з 10.2022)</option>
+      </select>
+      <div class="pick" data-draw="pick"></div>
+    </div>
+  </div>
+  <div class="hd">
+    <p class="lede">Найдовше без світла — <b data-draw="worst" data-source="kpi" data-field="worst_oblast" data-row="0">—</b>, приблизно <b data-draw="worsth" data-source="kpi" data-field="worst_h" data-row="0">—</b> год на середнього споживача. У середньому по регіонах — <b data-draw="avgh" data-source="kpi" data-field="avg_h" data-row="0">—</b> год.</p>
+    <div class="facts" id="figures">
+      <span>Аварійні відключення: <b data-draw="k3" data-source="kpi" data-field="emerg_h" data-row="0">—</b> год</span>
+      <span>Днів із графіками: <b data-draw="k4" data-source="kpi" data-field="plan_days" data-row="0">—</b></span>
+      <span>Період і крок діють на цю вкладку й на перевірку IODA, обрана область — на всі вкладки.</span>
+    </div>
+  </div>
+
+  <section id="map">
+    <h2>Карта: години без світла за обраний період</h2>
+    <p class="sub">Клік по області показує її окремо на графіках нижче. Сірим — області без даних (Крим, Луганська).</p>
+    <div class="mapwrap">
+      <div>
+        <div class="fig mapbox dash-skeleton" data-draw="map" data-source="totals map"></div>
+        <div class="ramp" data-draw="ramp" data-source="totals"></div>
+      </div>
+      <div class="rk" data-draw="maplist" data-source="totals"></div>
+    </div>
+  </section>
+
+  <section id="heatmap">
+    <div class="hrow">
+      <h2>Де світла не було довше, ніж у середньому</h2>
+      <div class="seg" role="group" aria-label="Що показувати на тепловій карті">
+        <button type="button" data-heatmode="diff" aria-pressed="true">Різниця із середнім</button>
+        <button type="button" data-heatmode="abs" aria-pressed="false">Години</button>
+      </div>
+    </div>
+    <p class="sub">Помаранчеве — області, де світла не було довше, ніж у середньому по регіонах за той самий період, синє — менше. Праворуч — підсумок за весь обраний період. Клік по назві обирає область.</p>
+    <div class="fig heat dash-skeleton" data-draw="heat" data-source="periods"></div>
+  </section>
+
+  <div class="two">
+    <section id="hours">
+      <h2>Коли вимикають: частка споживачів без світла за годиною доби</h2>
+      <p class="sub">Середнє за обраний період. <span data-draw="scope"></span> Пунктир — середнє по регіонах.</p>
+      <div class="fig hrs dash-skeleton" data-draw="hours" data-source="hourly"></div>
+    </section>
+    <section id="national">
+      <h2>Звідки беруться години</h2>
+      <p class="sub" data-draw="scope"></p>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>Графіки, обсяг оголошено</span>
+        <span><i class="sw" style="background:var(--s2)"></i>Графіки, обсяг не оголошено (оцінка)</span>
+        <span><i class="sw" style="background:var(--s3)"></i>Аварійні відключення (оцінка)</span>
+      </div>
+      <div class="fig nat dash-skeleton" data-draw="nat" data-source="national"></div>
+    </section>
+  </div>
+
+  <section id="profiles">
+    <h2>Години доби по кожній області</h2>
+    <p class="sub">Профіль кожної області, пунктир — середнє по регіонах. Першими — області з власними графіками обленерго. В інших профіль близький до середнього, бо Укренерго оголошує один обсяг на всю країну; відрізняються вони аварійними відключеннями. Клік обирає область.</p>
+    <div class="minis" data-draw="hoursm" data-source="hourly totals"></div>
+  </section>
+
+  <section id="ranking">
+    <h2>Рейтинг регіонів за обраний період</h2>
+    <p class="sub">Клік по рядку обирає область.</p>
+    <div class="scroll">
+      <table data-source="totals" data-row-key="oblast">
+        <thead><tr>
+          <th data-field="oblast">Регіон</th>
+          <th data-field="est_h">Оцінка, год</th>
+          <th data-field="plan_range">Графіки, мін–макс</th>
+          <th data-field="emerg_h">Аварійні, год</th>
+          <th data-field="attack_days">Дні зі знеструмленнями від обстрілів</th>
+          <th data-field="obl_days">Дні з графіком обленерго</th>
+        </tr></thead>
+        <tbody data-draw="table"></tbody>
+      </table>
+    </div>
+    <p class="warn">Аварійні відключення без зазначеного регіону за період: <span data-draw="unspec" data-source="kpi" data-field="unspec_h" data-row="0">—</span> год. До регіонів їх не додано.</p>
+  </section>
+
+  </div>
+
+  <div class="tab" id="tab-trends" role="tabpanel" aria-label="Сезони й атаки" hidden>
+  <h2 class="parth" id="trends">Сезони й атаки</h2>
+  <p class="sub">Ці блоки охоплюють увесь час і не залежать від обраного періоду; обрана область враховується.</p>
+
+  <section id="seasons">
+    <h2>Ця зима проти попередніх: накопичені години з 1 жовтня</h2>
+    <p class="sub">Середнє по регіонах або обрана область. Сезони до 2024 року не показано: тоді Укренерго не оголошувало кількість черг, і оцінка була б неспівмірною.</p>
+    <div class="fig sea dash-skeleton" data-draw="seasons" data-source="seasons"></div>
+  </section>
+
+  <div class="two">
+    <section id="attacks">
+      <h2>Що відбувається після масованої атаки</h2>
+      <p class="sub">Години без світла за добу в дні до і після масованих атак на енергосистему (з травня 2024, <span data-draw="natk" data-source="attack_curve" data-field="n_attacks" data-row="0">—</span> атак). День 0 — день атаки. <span data-draw="scope"></span></p>
+      <div class="fig atk dash-skeleton" data-draw="atk" data-source="attack_curve"></div>
+    </section>
+    <section id="attack-days">
+      <h2>Дні з обстрілами енергетики проти інших днів</h2>
+      <p class="sub">Середні години без світла за добу в області: у день, коли Укренерго повідомило про знеструмлення від обстрілів, і наступного дня, проти решти днів обраного періоду.</p>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s3)"></i>Дні обстрілів і наступні</span>
+        <span><i class="sw" style="background:var(--s1)"></i>Інші дні</span>
+      </div>
+      <div class="fig dmb dash-skeleton" data-draw="dumbbell" data-source="attack_obl"></div>
+    </section>
+  </div>
+
+  </div>
+
+  <div class="tab" id="tab-check" role="tabpanel" aria-label="Перевірка даних" hidden>
+  <h2 class="parth" id="check">Перевірка даних</h2>
+  <p class="sub">Наскільки оцінка збігається з реальними графіками, вимірами датчиків і падіннями інтернету.</p>
+
+  <section id="queues">
+    <h2>Черги: архів графіків проти сайтів обленерго</h2>
+    <p class="sub">Агрегатори іноді показують черги, яких оператор уже не має, «зі світлом цілий день» — це занижувало б години. Такі черги не враховуються: або їх немає в переліку на сайті обленерго, або вони ≥6 днів поспіль мають 0 год, коли решту черг області вимикають. Години за добу порівнюються з графіками, які обленерго публікують на своїх сайтах (їх збирають відкриті проєкти OE_OUTAGE_DATA, gpv-voe-vinnytsia, outage-data-ua); Δ — розбіжність від 1 год. Стан на останній день архіву.</p>
+    <div class="scroll"><table class="stack qt">
+      <thead><tr><th>Область</th><th>Черг в архіві</th><th>Враховано</th><th>За сайтом обленерго</th><th>Стан</th><th>Год. за добу: архів / обленерго</th><th>Не враховано</th></tr></thead>
+      <tbody data-draw="qtable" data-source="qcheck"></tbody>
+    </table></div>
+  </section>
+
+  <section id="real">
+    <h2>Реальні графіки з 22 листопада: скільки годин і скільки змін</h2>
+    <p class="sub">Остаточна версія графіка кожного дня — години без світла для середнього споживача. Число в клітинці — скільки разів графік того дня змінювали; праворуч — у середньому змін за добу. Збережено <b data-draw="nver" data-source="hist_count" data-field="versions" data-row="0">—</b> версій графіків, повна історія — у джерелі «Історія версій графіків». Джерела: <a href="https://github.com/termit-uanic/wattlo-data">wattlo-data</a>, <a href="https://github.com/yaroslav2901/OE_OUTAGE_DATA">OE_OUTAGE_DATA</a> (про помилки — <a href="https://t.me/OUTAGE_CHAT">OUTAGE_CHAT</a>), <a href="https://bezsvitla.com.ua/">bezsvitla.com.ua</a>, YASNO, ДТЕК.</p>
+    <div class="fig realg dash-skeleton" data-draw="realgrid" data-source="sched_days"></div>
+  </section>
+
+  <section id="reality">
+    <h2>Графік проти реальності: виміри датчиків Світлобота</h2>
+    <p class="sub">Середні години без світла за добу з 1 листопада: виміряно датчиками Світлобота (<b data-draw="nsvb" data-source="svb_meta" data-field="sensors" data-row="0">—</b> датчиків у містах), за реальним графіком обленерго і за нашою оцінкою. Датчик стоїть на одній адресі, тож це вибірка, а не вся область: популярні датчики часто на захищених лініях, тому виміри здебільшого нижчі. Клік обирає область.</p>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--s3)"></i>Виміряно (медіана датчиків)</span>
+      <span><i class="sw" style="background:var(--s1)"></i>За графіком обленерго</span>
+      <span><i class="sw" style="background:var(--s4)"></i>Оцінка дашборда</span>
+    </div>
+    <div class="fig cmp dash-skeleton" data-draw="svbcmp" data-source="svb_cmp"></div>
+  </section>
+
+  <div class="two">
+    <section id="validation">
+      <h2>Перевірка: оцінка проти падінь інтернету</h2>
+      <p class="sub">Години без світла за оцінкою та години втраченої інтернет-зв'язності за даними IODA (Georgia Tech), з травня 2024. Інтернет падає менше, ніж світло, бо частина мереж працює від генераторів, тож важливий збіг форми, а не рівня. <span data-draw="scope"></span></p>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>Оцінка, год без світла</span>
+        <span><i class="sw" style="background:var(--s4)"></i>IODA, год втраченої зв'язності</span>
+      </div>
+      <div class="fig val dash-skeleton" data-draw="valid" data-source="validation_series"></div>
+    </section>
+    <section id="validation-r">
+      <h2>Наскільки оцінка збігається з IODA по областях</h2>
+      <p class="sub">Кореляція щоденних значень за обраний період (1 — повний збіг, 0 — жодного). Низька на заході, де відключень мало, і на фронті, де інтернет падає й з інших причин.</p>
+      <div class="fig rbar dash-skeleton" data-draw="rbar" data-source="validation_r"></div>
+    </section>
+  </div>
+
+  </div>
+
+  <div class="tab" id="tab-method" role="tabpanel" aria-label="Методика" hidden>
+  <details id="method" open>
+    <summary>Як рахується і де оцінка може помилятися</summary>
+    <ul>
+      <li><b>Джерела.</b> Дописи НЕК «Укренерго» з жовтня 2022 (графіки погодинних і аварійні відключення по областях) та 8 обленерго з травня 2024: Запоріжжя, Харків, Хмельницький, Суми, Миколаїв, Рівне, Львів, Прикарпаття.</li>
+      <li><b>Графіки.</b> Укренерго щодня називає, скільки черг вимикають у кожну годину (наприклад, «від 1 до 3,5 черг»). Споживачів кожної області поділено на 6 черг. Тож 3 черги впродовж години означають ~0,5 год без світла для середнього споживача. Діапазон «від–до» стосується різних областей, але не каже, яка з них отримала більше. Тому всім областям береться середина діапазону, а мінімум і максимум показано в таблиці.</li>
+      <li><b>Графіки обленерго.</b> Де обленерго публікує текстом години відключень кожної підчерги (Запоріжжя, Харків, Хмельницький, Миколаїв, Рівне) або обсяг черг погодинно саме для своєї області (Суми, частково Львів і Прикарпаття), береться їхній графік: години без світла = середнє по всіх підчергах. Він замінює загальний діапазон Укренерго на цей день. Для Запоріжжя це включає 30 хвилин на перемикання, як пише сам обленерго. Решта обленерго публікує графіки картинками або лише на сайтах і в ботах, тому для їхніх областей лишається діапазон Укренерго. Кількість таких днів — у колонці «Дні з графіком обленерго».</li>
+      <li><b>Реальні графіки (з 22.11.2026).</b> Для всіх областей, крім фронтових, беруться остаточні графіки підчерг з архіву <a href="https://github.com/termit-uanic/wattlo-data">wattlo-data</a>. Він щокілька хвилин опитує YASNO, ДТЕК, OE_OUTAGE_DATA і bezsvitla.com.ua та зберігає кожну зміну. Для цих днів вони мають пріоритет над усіма іншими джерелами. Кожна версія зберігається в історії, тож видно, як графік змінювався протягом дня.</li>
+      <li><b>Виміри Світлобота.</b> До 8 найпопулярніших датчиків <a href="https://svitlobot.in.ua/">Світлобота</a> на область (за містом в адресі) публікують у Telegram «світло зникло / з'явилося». Рахуються години без світла за кожну повну добу, по області — медіана датчиків (не менше трьох). Датчики стоять переважно в обласних центрах і на окремих адресах, а «зникнення» може означати і втрату інтернету. Тому це перевірка, а не заміна оцінки.</li>
+      <li><b>Обсяг не оголошено.</b> Деякі дні (червень 2024, грудень 2025 – квітень 2026) мають лише вікно дії графіків без кількості черг. Для таких годин береться 2,08 черги — середнє за всі дні, де кількість відома.</li>
+      <li><b>Аварійні відключення.</b> Початок — допис, що називає область. Кінець — допис про скасування, а якщо його немає, то кінець доби. Під час аварійних графіки не діють. Вважається, що світла немає приблизно в третини споживачів (коефіцієнт 0,35). Його відкалібровано на даних IODA: у центральних областях година аварійних відключень дає 0,33–0,4 від втрати зв'язності години за графіком. По окремих областях коефіцієнт дуже різний (0,15–0,8), тому взято спільний. Та сама модель для днів без оголошеного обсягу дає ~2 черги, що підтверджує 2,08.</li>
+      <li><b>Години доби.</b> Для кожної години береться частка споживачів без світла: за графіком обленерго, середина діапазону черг Укренерго / 6 або 0,35 під час аварійних відключень. Показано середнє за всі дні обраного періоду.</li>
+      <li><b>Масовані атаки.</b> Дати розпізнано в дописах Укренерго за словами «масована атака» разом із «вночі», «сьогодні», «вранці». Окремі атаки могли бути пропущені. Для графіка «після атаки» взято атаки з травня 2024, коли є дані графіків.</li>
+      <li><b>Карта</b>: SVG Maps «Ukraine» (Victor Cazanave), ліцензія CC BY 4.0.</li>
+      <li><b>Знеструмлення від обстрілів</b> рахуються лише як дні, коли область згадано. Тривалість і частка споживачів невідомі.</li>
+      <li><b>Чого тут немає.</b> Графіків обленерго, які виходять лише картинками чи в ботах (Київ, Київська, Дніпропетровська, Одеська, Чернівецька, Закарпатська та інші області), а також реальних вимірювань. Немає даних по 2022–2023 роках у графіках: тоді Укренерго оголошувало ліміти областям, а не черги. Луганську область і Крим виключено. Розпізнавання тексту автоматичне, тож окремі дописи могли бути прочитані неточно.</li>
+    </ul>
+  </details>
+  </div>
+</div>
+
+<script>
+dash.calc('periods', {
+  inputs: ['daily'],
+  title: 'Години без світла за період і регіоном',
+  description: 'Оцінка = середина діапазону графіків + години без оголошеного обсягу × 2,08/6 + аварійні години × 0,35 (не більше 24 год на добу).',
+  fn: (daily) => {
+    const p = dash.params(), grain = p.grain || 'month', span = p.span || '365';
+    const E = 0.35, QU = 2.08, NQ = 6;
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const rows = daily.filter((r) => r.oblast !== 'Луганська');
+    const max = rows.reduce((m, r) => (r.date > m ? r.date : m), '');
+    let start = '0000';
+    if (span === 'season') { const y = +max.slice(0, 4) - (+max.slice(5, 7) >= 10 ? 0 : 1); start = y + '-10-01'; }
+    else if (span !== 'all') start = iso(ms(max) - (+span - 1) * 864e5);
+    const key = (d) => grain === 'month' ? d.slice(0, 7) : grain === 'week' ? iso(ms(d) - ((new Date(ms(d)).getUTCDay() + 6) % 7) * 864e5) : d;
+    const acc = new Map();
+    for (const r of rows) {
+      if (r.date < start) continue;
+      const k = key(r.date) + '|' + r.oblast;
+      let a = acc.get(k);
+      if (!a) acc.set(k, a = {period: key(r.date), oblast: r.oblast, est_h: 0, plan_h: 0, unk_h: 0, emerg_est_h: 0, emerg_h: 0, plan_min_h: 0, plan_max_h: 0, attack_days: 0, obl_days: 0});
+      if (r.plan_source === 'oblenergo' || r.plan_source === 'archive') a.obl_days += 1;
+      const pl = (+r.plan_min_ex_h + +r.plan_max_ex_h) / 2, uk = +r.plan_unknown_ex_h * QU / NQ, em = +r.emerg_h * E;
+      a.est_h += Math.min(24, pl + uk + em); a.plan_h += pl; a.unk_h += uk; a.emerg_est_h += em; a.emerg_h += +r.emerg_h;
+      a.plan_min_h += +r.plan_min_h; a.plan_max_h += +r.plan_max_h; a.attack_days += +r.attack;
+    }
+    const r1 = (x) => Math.round(x * 10) / 10;
+    return [...acc.values()].map((a) => ({...a, est_h: r1(a.est_h), plan_h: r1(a.plan_h), unk_h: r1(a.unk_h), emerg_est_h: r1(a.emerg_est_h), emerg_h: r1(a.emerg_h), plan_min_h: r1(a.plan_min_h), plan_max_h: r1(a.plan_max_h), start, last: max, grain}))
+      .sort((a, b) => a.period < b.period ? -1 : a.period > b.period ? 1 : 0);
+  },
+});
+
+dash.calc('totals', {
+  inputs: ['periods'],
+  title: 'Підсумок по регіонах за період',
+  fn: (periods) => {
+    const m = new Map();
+    for (const r of periods) {
+      if (r.oblast === 'Не уточнено') continue;
+      const a = m.get(r.oblast) || {oblast: r.oblast, est_h: 0, plan_min_h: 0, plan_max_h: 0, emerg_h: 0, attack_days: 0, obl_days: 0};
+      a.obl_days += r.obl_days; a.est_h += r.est_h; a.plan_min_h += r.plan_min_h; a.plan_max_h += r.plan_max_h; a.emerg_h += r.emerg_h; a.attack_days += r.attack_days;
+      m.set(r.oblast, a);
+    }
+    return [...m.values()].map((a) => ({oblast: a.oblast, est_h: Math.round(a.est_h), plan_range: Math.round(a.plan_min_h) + '–' + Math.round(a.plan_max_h), emerg_h: Math.round(a.emerg_h), attack_days: a.attack_days, obl_days: a.obl_days}))
+      .sort((a, b) => b.est_h - a.est_h);
+  },
+});
+
+dash.calc('national', {
+  inputs: ['periods'],
+  title: 'Складові годин без світла: середнє по 24 регіонах або обрана область',
+  description: 'Без вибору — сума по регіонах, поділена на 24 (усі області, крім Луганської, плюс Київ). З вибором — лише обрана область.',
+  fn: (periods) => {
+    const sel = dash.params().oblast || '', n = sel ? 1 : 24;
+    const m = new Map();
+    for (const r of periods) {
+      if (r.oblast === 'Не уточнено' || (sel && r.oblast !== sel)) continue;
+      const a = m.get(r.period) || {period: r.period, plan_h: 0, unk_h: 0, emerg_est_h: 0};
+      a.plan_h += r.plan_h / n; a.unk_h += r.unk_h / n; a.emerg_est_h += r.emerg_est_h / n;
+      m.set(r.period, a);
+    }
+    const r1 = (x) => Math.round(x * 10) / 10;
+    return [...m.values()].map((a) => ({period: a.period, plan_h: r1(a.plan_h), unk_h: r1(a.unk_h), emerg_est_h: r1(a.emerg_est_h), total_h: r1(a.plan_h + a.unk_h + a.emerg_est_h)}));
+  },
+});
+
+dash.calc('kpi', {
+  inputs: ['periods', 'totals', 'daily'],
+  title: 'Головні цифри за період',
+  fn: (periods, totals, daily) => {
+    const sum = totals.reduce((s, r) => s + r.est_h, 0);
+    const top = totals[0] || {oblast: '—', est_h: 0};
+    const unspec = periods.filter((r) => r.oblast === 'Не уточнено').reduce((s, r) => s + r.emerg_h, 0);
+    return [{avg_h: Math.round(sum / 24), worst_oblast: top.oblast, worst_h: top.est_h,
+      emerg_h: Math.round(totals.reduce((s, r) => s + r.emerg_h, 0)),
+      plan_days: periods.length ? new Set(daily.filter((r) => r.date >= periods[0].start && (+r.plan_max_h > 0 || +r.plan_unknown_h > 0)).map((r) => r.date)).size : 0,
+      unspec_h: Math.round(unspec), last_date: periods.length ? periods[0].last : ''}];
+  },
+});
+
+dash.calc('day_rows', {
+  inputs: ['sched_days', 'daily'],
+  title: 'Графіки по областях на обраний день',
+  description: 'Для обраного дня: погодинна частка споживачів без світла за остаточним графіком обленерго (якщо графіка в архіві немає — за оцінкою), години без світла, кількість версій графіка, аварійні відключення і знеструмлення від обстрілів з дописів Укренерго.',
+  fn: (sched, daily) => {
+    const which = dash.params().day || 'today';
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const today = daily.reduce((m, r) => (r.date > m ? r.date : m), '');
+    const day = which === 'yesterday' ? iso(ms(today) - 864e5) : /^\d{4}-\d{2}-\d{2}$/.test(which) && which <= today ? which : today;
+    const est = (r) => Math.min(24, (+r.plan_min_ex_h + +r.plan_max_ex_h) / 2 + +r.plan_unknown_ex_h * 2.08 / 6 + +r.emerg_h * 0.35);
+    const s = new Map(sched.filter((r) => r.date === day).map((r) => [r.oblast, r]));
+    const d = new Map(daily.filter((r) => r.date === day && r.oblast !== 'Не уточнено').map((r) => [r.oblast, r]));
+    const names = [...new Set(daily.map((r) => r.oblast))].filter((o) => o !== 'Луганська' && o !== 'Не уточнено');
+    return names.map((o) => {
+      const a = s.get(o), b = d.get(o);
+      return {date: day, today, oblast: o, source: a ? 'графік' : 'оцінка',
+        hours_pct: a ? a.hours_pct : (b && b.hours_pct) || '',
+        hours_h: Math.round((a ? +a.final_h : b ? est(b) : 0) * 10) / 10,
+        versions: a ? +a.versions : 0, first_h: a ? +a.first_h : null, last_change: a ? a.last_change : '',
+        emerg_h: b ? Math.round(+b.emerg_h * 10) / 10 : 0, attack: b ? +b.attack : 0};
+    }).sort((x, y) => y.hours_h - x.hours_h);
+  },
+});
+
+dash.calc('day_summary', {
+  inputs: ['day_rows', 'sched_days'],
+  title: 'Підсумок дня',
+  fn: (rows, sched) => {
+    const top = rows[0] || {oblast: '—', hours_h: 0, date: ''};
+    const asof = sched.reduce((m, r) => (r.last_change > m ? r.last_change : m), '');
+    return [{date: top.date, today: top.today || '', worst_oblast: top.oblast, worst_h: top.hours_h,
+      avg_h: rows.length ? Math.round(rows.reduce((t, r) => t + r.hours_h, 0) / rows.length * 10) / 10 : 0,
+      emergency: rows.filter((r) => r.emerg_h > 0).map((r) => r.oblast).join(', '),
+      attacked: rows.filter((r) => r.attack).map((r) => r.oblast).join(', '),
+      changed_many: rows.filter((r) => r.versions > 3).length, as_of: asof}];
+  },
+});
+
+dash.calc('week_view', {
+  inputs: ['sched_days', 'daily', 'day_rows'],
+  title: 'Тиждень: динаміка відносно обраного дня',
+  description: 'Години без світла по областях за 14 днів до обраного дня (так само, як у графіку дня: остаточний графік обленерго, а де його немає — оцінка). Порівняння з учорашнім днем і з середнім за попередні 7 днів.',
+  fn: (sched, daily, rows) => {
+    if (!rows.length) return [];
+    const day = rows[0].date;
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const est = (r) => Math.min(24, (+r.plan_min_ex_h + +r.plan_max_ex_h) / 2 + +r.plan_unknown_ex_h * 2.08 / 6 + +r.emerg_h * 0.35);
+    const names = rows.map((r) => r.oblast);
+    const days = Array.from({length: 15}, (_, i) => iso(ms(day) - (14 - i) * 864e5));
+    const want = new Set(days);
+    const S = new Map(), D = new Map();
+    for (const r of sched) if (want.has(r.date)) S.set(r.date + '|' + r.oblast, +r.final_h);
+    for (const r of daily) if (want.has(r.date)) D.set(r.date + '|' + r.oblast, est(r));
+    const h = (d, o) => { const k = d + '|' + o; return S.has(k) ? S.get(k) : D.has(k) ? D.get(k) : null; };
+    // same averaging as the day view: every region counts, a region without data that day counts as 0
+    const avgOf = (d) => { const v = names.map((o) => h(d, o)); return v.filter((x) => x != null).length >= 12 ? v.reduce((a, b) => a + (b || 0), 0) / v.length : null; };
+    const prev7 = days.slice(7, 14), yest = days[13];
+    const mean = (a) => { const v = a.filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+    const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
+    const obl = names.map((o) => {
+      const now = h(day, o), m7 = mean(prev7.map((d) => h(d, o)));
+      return {oblast: o, now: r1(now), y: r1(h(yest, o)), m7: r1(m7), delta: now != null && m7 != null ? r1(now - m7) : null};
+    });
+    const series = days.map((d) => ({date: d, avg: r1(avgOf(d))}));
+    return [{day, avg: r1(avgOf(day)), avg_y: r1(avgOf(yest)), avg_m7: r1(mean(prev7.map(avgOf))), series, obl}];
+  },
+});
+
+dash.calc('svb_meta', {
+  inputs: ['svb_events'],
+  title: 'Скільки датчиків Світлобота враховано',
+  fn: (events) => [{sensors: new Set(events.map((r) => r.channel)).size, events: events.length}],
+});
+
+dash.calc('svb_cmp', {
+  inputs: ['svb_daily', 'daily', 'sched_days'],
+  title: 'Виміряно, за графіком і за оцінкою: середні години без світла за добу',
+  description: 'Для кожної області — дні, коли є виміри Світлобота. Виміряно — медіана датчиків; за графіком — остаточний графік обленерго (є з 22.11); оцінка — як у решті дашборда.',
+  fn: (svb, daily, sched) => {
+    const est = (r) => Math.min(24, (+r.plan_min_ex_h + +r.plan_max_ex_h) / 2 + +r.plan_unknown_ex_h * 2.08 / 6 + +r.emerg_h * 0.35);
+    const e = new Map(daily.map((r) => [r.date + '|' + r.oblast, est(r)]));
+    const s = new Map(sched.map((r) => [r.date + '|' + r.oblast, +r.final_h]));
+    const by = new Map();
+    for (const r of svb) {
+      const k = r.date + '|' + r.oblast, a = by.get(r.oblast) || {oblast: r.oblast, m: 0, e: 0, s: 0, ns: 0, n: 0, sensors: 0};
+      a.m += +r.off_h_median; a.e += e.get(k) || 0; a.n += 1; a.sensors = Math.max(a.sensors, +r.sensors);
+      if (s.has(k)) { a.s += s.get(k); a.ns += 1; }
+      by.set(r.oblast, a);
+    }
+    const r1 = (x) => Math.round(x * 10) / 10;
+    return [...by.values()].filter((a) => a.n >= 7).map((a) => ({oblast: a.oblast, measured_h: r1(a.m / a.n), schedule_h: a.ns ? r1(a.s / a.ns) : null, est_h: r1(a.e / a.n), days: a.n, sensors: a.sensors}))
+      .sort((a, b) => b.measured_h - a.measured_h);
+  },
+});
+
+dash.calc('hist_count', {
+  inputs: ['sched_history'],
+  title: 'Скільки версій графіків збережено',
+  fn: (history) => [{versions: history.length, oblast_days: new Set(history.map((r) => r.oblast + '|' + r.date)).size}],
+});
+
+dash.calc('validation_series', {
+  inputs: ['periods', 'ioda'],
+  title: 'Оцінка проти IODA за періодами',
+  description: 'Години без світла за оцінкою і години втраченої інтернет-зв\'язності (IODA), середнє по 24 регіонах або обрана область, з травня 2024.',
+  fn: (periods, ioda) => {
+    const sel = dash.params().oblast || '', n = sel ? 1 : 24;
+    if (!periods.length) return [];
+    const g = periods[0].grain, start = periods[0].start > '2024-05-15' ? periods[0].start : '2024-05-15';
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const key = (d) => g === 'month' ? d.slice(0, 7) : g === 'week' ? iso(ms(d) - ((new Date(ms(d)).getUTCDay() + 6) % 7) * 864e5) : d;
+    const m = new Map();
+    for (const r of periods) {
+      if (r.oblast === 'Не уточнено' || (sel && r.oblast !== sel) || r.period < key(start)) continue;
+      const a = m.get(r.period) || {period: r.period, est_h: 0, ioda_h: 0};
+      a.est_h += r.est_h / n; m.set(r.period, a);
+    }
+    for (const r of ioda) {
+      if (r.date < start || (sel && r.oblast !== sel)) continue;
+      const k = key(r.date), a = m.get(k) || {period: k, est_h: 0, ioda_h: 0};
+      a.ioda_h += +r.ioda_loss_h / n; m.set(k, a);
+    }
+    return [...m.values()].map((a) => ({period: a.period, est_h: Math.round(a.est_h * 10) / 10, ioda_h: Math.round(a.ioda_h * 10) / 10}))
+      .sort((a, b) => (a.period < b.period ? -1 : 1));
+  },
+});
+
+dash.calc('validation_r', {
+  inputs: ['daily', 'ioda'],
+  title: 'Кореляція оцінки з IODA по областях',
+  description: 'Коефіцієнт кореляції Пірсона між щоденною оцінкою годин без світла та щоденними годинами втраченої зв\'язності IODA за обраний період.',
+  fn: (daily, ioda) => {
+    const span = dash.params().span || '365';
+    const est = (r) => Math.min(24, (+r.plan_min_ex_h + +r.plan_max_ex_h) / 2 + +r.plan_unknown_ex_h * 2.08 / 6 + +r.emerg_h * 0.35);
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const max = ioda.reduce((m, r) => (r.date > m ? r.date : m), '');
+    let start = '2024-05-15';
+    if (span === 'season') { const y = +max.slice(0, 4) - (+max.slice(5, 7) >= 10 ? 0 : 1); start = y + '-10-01'; }
+    else if (span !== 'all') start = iso(ms(max) - (+span - 1) * 864e5);
+    const e = new Map(daily.map((r) => [r.date + '|' + r.oblast, est(r)]));
+    const by = new Map();
+    for (const r of ioda) {
+      if (r.date < start) continue;
+      const l = by.get(r.oblast) || []; l.push([e.get(r.date + '|' + r.oblast) || 0, +r.ioda_loss_h]); by.set(r.oblast, l);
+    }
+    const out = [];
+    for (const [o, l] of by) {
+      const n = l.length, mx = l.reduce((s, p) => s + p[0], 0) / n, my = l.reduce((s, p) => s + p[1], 0) / n;
+      let c = 0, va = 0, vb = 0;
+      for (const [a, b] of l) { c += (a - mx) * (b - my); va += (a - mx) ** 2; vb += (b - my) ** 2; }
+      if (va > 0 && vb > 0 && n >= 10) out.push({oblast: o, r: Math.round(c / Math.sqrt(va * vb) * 100) / 100, days: n});
+    }
+    return out.sort((a, b) => b.r - a.r);
+  },
+});
+
+dash.calc('hourly', {
+  inputs: ['daily'],
+  title: 'Частка часу без світла за годиною доби',
+  description: 'Середня частка споживачів без світла в кожну годину за обраний період (з урахуванням аварійних відключень × 0,35).',
+  fn: (daily) => {
+    const p = dash.params(), span = p.span || '365';
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const rows = daily.filter((r) => r.oblast !== 'Луганська' && r.oblast !== 'Не уточнено' && r.hours_pct);
+    const max = rows.reduce((m, r) => (r.date > m ? r.date : m), '');
+    let start = '2022-10-01';
+    if (span === 'season') { const y = +max.slice(0, 4) - (+max.slice(5, 7) >= 10 ? 0 : 1); start = y + '-10-01'; }
+    else if (span !== 'all') start = iso(ms(max) - (+span - 1) * 864e5);
+    const nd = Math.round((ms(max) - ms(start)) / 864e5) + 1;
+    const acc = new Map();
+    for (const r of rows) {
+      if (r.date < start) continue;
+      const a = acc.get(r.oblast) || new Array(24).fill(0);
+      String(r.hours_pct).split(',').forEach((v, h) => { a[h] += +v; });
+      acc.set(r.oblast, a);
+    }
+    const out = [];
+    const avg = new Array(24).fill(0);
+    for (const [o, a] of acc) a.forEach((v, h) => { out.push({oblast: o, hour: h, pct: Math.round(v / nd * 10) / 10}); avg[h] += v / nd / 24; });
+    avg.forEach((v, h) => out.push({oblast: 'Середнє по регіонах', hour: h, pct: Math.round(v * 10) / 10}));
+    return out;
+  },
+});
+
+dash.calc('seasons', {
+  inputs: ['daily'],
+  title: 'Накопичені години без світла з 1 жовтня, по сезонах',
+  description: 'Середнє по 24 регіонах або обрана область. Оцінка за добу = графіки + аварійні × 0,35, як у решті дашборда.',
+  fn: (daily) => {
+    const sel = dash.params().oblast || '';
+    const est = (r) => Math.min(24, (+r.plan_min_ex_h + +r.plan_max_ex_h) / 2 + +r.plan_unknown_ex_h * 2.08 / 6 + +r.emerg_h * 0.35);
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const by = new Map();
+    let max = '';
+    for (const r of daily) {
+      if (r.oblast === 'Луганська' || r.oblast === 'Не уточнено') continue;
+      if (sel && r.oblast !== sel) continue;
+      by.set(r.date, (by.get(r.date) || 0) + est(r) / (sel ? 1 : 24));
+      if (r.date > max) max = r.date;
+    }
+    const out = [];
+    for (let y = 2024; y <= +max.slice(0, 4); y++) {
+      let cum = 0;
+      for (let i = 0; i < 243; i++) {
+        const d = iso(ms(y + '-10-01') + i * 864e5);
+        if (d > max) break;
+        cum += by.get(d) || 0;
+        out.push({season: y + '–' + String(y + 1).slice(2), day: i, date: d, cum_h: Math.round(cum * 10) / 10});
+      }
+    }
+    return out;
+  },
+});
+
+dash.calc('attack_curve', {
+  inputs: ['daily'],
+  title: 'Години без світла до і після масованих атак',
+  description: 'Дати масованих атак розпізнано в дописах Укренерго (з травня 2024). Для кожного дня від −3 до +10 відносно атаки — середнє по всіх атаках.',
+  fn: (daily) => {
+    const sel = dash.params().oblast || '';
+    const est = (r) => Math.min(24, (+r.plan_min_ex_h + +r.plan_max_ex_h) / 2 + +r.plan_unknown_ex_h * 2.08 / 6 + +r.emerg_h * 0.35);
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const by = new Map(), mass = new Set();
+    let max = '';
+    for (const r of daily) {
+      if (+r.mass_attack && r.date >= '2024-05-01') mass.add(r.date);
+      if (r.date > max) max = r.date;
+      if (r.oblast === 'Луганська' || r.oblast === 'Не уточнено' || (sel && r.oblast !== sel)) continue;
+      by.set(r.date, (by.get(r.date) || 0) + est(r) / (sel ? 1 : 24));
+    }
+    const dates = [...mass].filter((d) => iso(ms(d) + 10 * 864e5) <= max);
+    const out = [];
+    for (let k = -3; k <= 10; k++) {
+      const v = dates.reduce((s, d) => s + (by.get(iso(ms(d) + k * 864e5)) || 0), 0) / Math.max(1, dates.length);
+      out.push({k, est_h: Math.round(v * 10) / 10, n_attacks: dates.length});
+    }
+    return out;
+  },
+});
+
+dash.calc('attack_obl', {
+  inputs: ['daily'],
+  title: 'Години без світла: дні обстрілів проти інших днів',
+  description: 'Дні обстрілів — день, коли Укренерго згадало знеструмлення області від обстрілів, і наступний. Середнє годин без світла за добу в ці дні та в решту днів обраного періоду.',
+  fn: (daily) => {
+    const span = dash.params().span || '365';
+    const est = (r) => Math.min(24, (+r.plan_min_ex_h + +r.plan_max_ex_h) / 2 + +r.plan_unknown_ex_h * 2.08 / 6 + +r.emerg_h * 0.35);
+    const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const rows = daily.filter((r) => r.oblast !== 'Луганська' && r.oblast !== 'Не уточнено');
+    const max = rows.reduce((m, r) => (r.date > m ? r.date : m), '');
+    let start = '2022-10-01';
+    if (span === 'season') { const y = +max.slice(0, 4) - (+max.slice(5, 7) >= 10 ? 0 : 1); start = y + '-10-01'; }
+    else if (span !== 'all') start = iso(ms(max) - (+span - 1) * 864e5);
+    const nd = Math.round((ms(max) - ms(start)) / 864e5) + 1;
+    const val = new Map(), att = new Map();
+    for (const r of rows) {
+      val.set(r.oblast + '|' + r.date, est(r));
+      if (+r.attack) { const s = att.get(r.oblast) || new Set(); s.add(r.date); s.add(iso(ms(r.date) + 864e5)); att.set(r.oblast, s); }
+    }
+    const obls = [...new Set(rows.map((r) => r.oblast))];
+    const out = [];
+    for (const o of obls) {
+      let sa = 0, na = 0, so = 0, no = 0;
+      const A = att.get(o) || new Set();
+      for (let i = 0; i < nd; i++) {
+        const d = iso(ms(start) + i * 864e5), v = val.get(o + '|' + d) || 0;
+        if (A.has(d)) { sa += v; na++; } else { so += v; no++; }
+      }
+      if (na >= 3) out.push({oblast: o, attack_h: Math.round(sa / na * 10) / 10, other_h: Math.round(so / Math.max(1, no) * 10) / 10, attack_days: na});
+    }
+    return out.sort((a, b) => (b.attack_h - b.other_h) - (a.attack_h - a.other_h));
+  },
+});
+</script>
+
+<script>
+{
+  const fmt = (x) => (x == null ? '—' : Math.round(x).toLocaleString('uk-UA'));
+  const MON = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
+  const lab = (p, g) => g === 'month' ? MON[+p.slice(5, 7) - 1] + ' ' + p.slice(2, 4) : p.slice(8, 10) + '.' + p.slice(5, 7);
+  const longLab = (p, g) => g === 'month' ? MON[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4) : g === 'week' ? 'тиждень з ' + p.slice(8, 10) + '.' + p.slice(5, 7) + '.' + p.slice(0, 4) : p.slice(8, 10) + '.' + p.slice(5, 7) + '.' + p.slice(0, 4);
+  const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  const iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const allPeriods = (start, last, g) => {
+    const out = []; let t = ms(start < '2022-10-01' ? '2022-10-01' : start);
+    const key = (d) => g === 'month' ? d.slice(0, 7) : g === 'week' ? iso(ms(d) - ((new Date(ms(d)).getUTCDay() + 6) % 7) * 864e5) : d;
+    while (t <= ms(last)) { const k = key(iso(t)); if (out[out.length - 1] !== k) out.push(k); t += 864e5; }
+    return out;
+  };
+  const dark = () => { const c = getComputedStyle(document.getElementById('dash-root') || document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]; return (+c[0] + +c[1] + +c[2]) / 3 < 110; };
+  const root = document.querySelector('.ow');
+  if (root) { root.style.setProperty('--s1', dash.colors[0]); root.style.setProperty('--s2', dash.colors[3] || dash.colors[1]); root.style.setProperty('--s3', dash.colors[7] || dash.colors[2]); root.style.setProperty('--s4', dash.colors[2] || dash.colors[1]); }
+
+  const TABS = ['today', 'period', 'trends', 'check', 'method'];
+  let curTab = 'today';
+  const showTab = (name, focus) => {
+    if (!TABS.includes(name)) name = 'today';
+    curTab = name;
+    TABS.forEach((t) => {
+      document.querySelectorAll('#tab-' + t).forEach((p) => { p.hidden = t !== name; });
+      document.querySelectorAll('[data-tab="' + t + '"]').forEach((b) => {
+        b.setAttribute('aria-selected', String(t === name));
+        b.tabIndex = t === name ? 0 : -1;
+        if (focus && t === name) b.focus();
+      });
+    });
+    if (dash.setLink) dash.setLink(name);
+  };
+  document.querySelectorAll('[data-tab]').forEach((b) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+    b.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const i = TABS.indexOf(b.dataset.tab);
+      showTab(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length], true);
+    });
+  });
+  document.querySelectorAll('.ow a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const n = a.getAttribute('href').slice(1);
+    if (TABS.includes(n)) { e.preventDefault(); showTab(n); }
+  }));
+  const hashTab = (location.hash || '').slice(1);
+  showTab(TABS.includes(hashTab) ? hashTab : 'today');
+  window.addEventListener('hashchange', () => { const n = (location.hash || '').slice(1); if (TABS.includes(n)) showTab(n); });
+  window.addEventListener('beforeprint', () => { document.querySelectorAll('.ow .tab').forEach((p) => { p.hidden = false; }); });
+  window.addEventListener('afterprint', () => showTab(curTab));
+
+  document.querySelectorAll('[data-heatmode]').forEach((b) => {
+    b.setAttribute('aria-pressed', String((dash.params().heatmode || 'diff') === b.dataset.heatmode));
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-heatmode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      dash.setParams({heatmode: b.dataset.heatmode});
+    });
+  });
+
+  for (const id of ['grain', 'span']) {
+    document.querySelectorAll('#' + id).forEach((sel) => {
+      sel.value = dash.params()[id] || sel.value;
+      sel.addEventListener('change', () => dash.setParams({[id]: sel.value}));
+    });
+  }
+
+  const kpiText = (name, field, f) => dash.draw(name, (el) => {
+    const k = dash.data('kpi');
+    el.textContent = k.status === 'ok' && k.data[0] ? f(k.data[0][field]) : '—';
+  });
+  kpiText('worst', 'worst_oblast', (v) => v);
+  kpiText('worsth', 'worst_h', fmt);
+  kpiText('avgh', 'avg_h', fmt);
+  kpiText('k3', 'emerg_h', fmt);
+  kpiText('unspec', 'unspec_h', fmt);
+  kpiText('maxd', 'last_date', (v) => v ? v.slice(8, 10) + '.' + v.slice(5, 7) + '.' + v.slice(0, 4) : '—');
+  kpiText('k4', 'plan_days', fmt);
+
+  const selected = () => dash.params().oblast || '';
+  const setSel = (o) => dash.setParams({oblast: o && o !== selected() ? o : ''});
+  const NODATA = new Set(['АР Крим', 'Луганська']);
+  const ramp2 = () => (dark() ? ['#1d3150', '#84b9f3'] : ['#cce3fd', '#0e3d7e']);
+  const mkTip = (el) => { const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.append(t); return t; };
+  const showTip = (tip, el, ev, lines, W, H) => {
+    tip.replaceChildren();
+    lines.forEach(([a, b], i) => { const p = document.createElement('div'); if (i === 0) { p.style.fontWeight = '600'; p.textContent = a; } else { p.append(a + ' '); const x = document.createElement('b'); x.textContent = b; p.append(x); } tip.append(p); });
+    tip.hidden = false;
+    const [x, y] = d3.pointer(ev, el);
+    tip.style.left = Math.min(Math.max(0, x + 12), W - tip.offsetWidth - 4) + 'px';
+    tip.style.top = (y + 16 + tip.offsetHeight > H ? Math.max(0, y - tip.offsetHeight - 10) : y + 16) + 'px';
+  };
+
+  dash.draw('pick', (el) => {
+    const o = selected();
+    el.replaceChildren();
+    if (!o) return;
+    const c = document.createElement('span'); c.className = 'chip';
+    c.append('Обрано: ');
+    const b0 = document.createElement('b'); b0.textContent = o; c.append(b0);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Скинути вибір області');
+    b.onclick = () => dash.setParams({oblast: ''});
+    c.append(b); el.append(c);
+  });
+
+  dash.draw('scope', (el) => { el.textContent = selected() ? 'Область: ' + selected() + '.' : 'Середнє по 24 регіонах.'; });
+
+  dash.draw('map', (el) => {
+    const T = dash.data('totals'), M = dash.data('map');
+    if (T.status === 'error' || M.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (T.status !== 'ok' || M.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    const W = el.clientWidth, H = Math.round(W * 0.67), k = 1000 / W, o = selected();
+    el.style.minHeight = H + 'px';
+    const val = new Map(T.data.map((r) => [r.oblast, r]));
+    const mx = d3.max(T.data, (r) => r.est_h) || 1, mn = d3.min(T.data, (r) => r.est_h) || 0;
+    const r2 = ramp2(), col = d3.scaleSequential(d3.interpolateRgb(r2[0], r2[1])).domain([Math.min(mn, mx * 0.6), mx]);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', '0 0 1000 670').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Карта України: години без світла по областях');
+    const g = svg.append('g');
+    const tip = mkTip(el);
+    g.selectAll('path').data(M.data).join('path').attr('d', (d) => d.path)
+      .attr('class', (d) => (d.oblast === o ? 'on' : null))
+      .style('fill', (d) => NODATA.has(d.oblast) ? 'var(--cds-chart-grid)' : col((val.get(d.oblast) || {est_h: 0}).est_h))
+      .on('pointerenter pointermove', (ev, d) => {
+        const r = val.get(d.oblast);
+        showTip(tip, el, ev, r ? [[d.oblast], ['Оцінка без світла:', r.est_h.toLocaleString('uk-UA') + ' год'], ['аварійні відключення:', r.emerg_h + ' год'], ['дні з обстрілами енергетики:', String(r.attack_days)]] : [[d.oblast], ['Даних немає', '']], W, H);
+      })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (ev, d) => { if (!NODATA.has(d.oblast)) setSel(d.oblast); });
+    const fs = Math.max(11, Math.min(15, W / 60)) * k;
+    g.selectAll('path').each(function (d) {
+      if (W < 440 || NODATA.has(d.oblast) || d.oblast === 'м. Київ' || !val.get(d.oblast)) return;
+      const b = this.getBBox(), v = val.get(d.oblast).est_h;
+      const cy = b.y + b.height / 2 + (d.oblast === 'Київська' ? b.height * 0.28 : 0) + fs / 3;
+      g.append('text').attr('x', b.x + b.width / 2 - (d.oblast === 'Сумська' ? b.width * 0.15 : 0)).attr('y', cy).attr('text-anchor', 'middle')
+        .style('font-size', fs + 'px').style('font-weight', 600).style('fill', (v > (mn + mx) / 2) !== dark() ? '#fff' : '#10233f').style('stroke', 'none')
+        .text(Math.round(v).toLocaleString('uk-UA'));
+    });
+  });
+
+  dash.draw('ramp', (el) => {
+    const T = dash.data('totals');
+    el.replaceChildren();
+    if (T.status !== 'ok' || !T.data.length) return;
+    const mx = d3.max(T.data, (r) => r.est_h), mn = Math.min(d3.min(T.data, (r) => r.est_h), mx * 0.6), r2 = ramp2();
+    const i = document.createElement('i'); i.style.background = 'linear-gradient(90deg,' + r2[0] + ',' + r2[1] + ')';
+    const a = document.createElement('span'); a.textContent = Math.round(mn).toLocaleString('uk-UA') + ' год';
+    const b = document.createElement('span'); b.textContent = Math.round(mx).toLocaleString('uk-UA') + ' год';
+    el.append(a, i, b);
+  });
+
+  const hourBars = (svg, W, H, m, vals, ref, big) => {
+    const x = d3.scaleBand().domain(d3.range(24)).range([m.l, W - m.r]).paddingInner(0.15);
+    const y = d3.scaleLinear().domain([0, Math.max(d3.max(vals) || 1, d3.max(ref || [0]) || 0)]).nice().range([H - m.b, m.t]);
+    if (big) {
+      svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => v + '%');
+    }
+    svg.append('g').selectAll('text').data(d3.range(0, 24, W < 360 ? 12 : 6)).join('text').attr('x', (h) => x(h)).attr('y', H - 4).text((h) => String(h).padStart(2, '0') + (big ? ':00' : ''));
+    svg.append('g').selectAll('rect').data(vals).join('rect').attr('x', (v, h) => x(h)).attr('width', x.bandwidth())
+      .attr('y', (v) => y(v)).attr('height', (v) => Math.max(0, y(0) - y(v))).attr('rx', Math.min(3, x.bandwidth() / 3)).style('fill', 'var(--s1)');
+    if (ref) svg.append('path').datum(ref).attr('d', d3.line().x((v, h) => x(h) + x.bandwidth() / 2).y((v) => y(v)).curve(d3.curveStep))
+      .style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+    return {x, y};
+  };
+
+  dash.draw('hours', (el) => {
+    const D = dash.data('hourly');
+    if (D.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (D.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    if (!D.data.length) { el.textContent = 'За цей період немає даних.'; return; }
+    const o = selected(), get = (name) => d3.range(24).map((h) => (D.data.find((r) => r.oblast === name && r.hour === h) || {pct: 0}).pct);
+    const avg = get('Середнє по регіонах'), vals = o ? get(o) : avg;
+    const W = el.clientWidth, H = 240, m = {l: 40, r: 8, t: 22, b: 20};
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Частка споживачів без світла за годиною доби');
+    const {x, y} = hourBars(svg, W, H, m, vals, o ? avg : null, true);
+    const pk = vals.indexOf(d3.max(vals)), lo = vals.indexOf(d3.min(vals));
+    for (const h of [pk, lo]) svg.append('text').attr('x', x(h) + x.bandwidth() / 2).attr('y', y(vals[h]) - 6).attr('text-anchor', 'middle').style('font-weight', 700).style('fill', 'var(--color-fg)').text(Math.round(vals[h]) + '%');
+    const tip = mkTip(el);
+    svg.append('g').selectAll('rect').data(d3.range(24)).join('rect').attr('x', (h) => x(h)).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, h) => showTip(tip, el, ev, [[String(h).padStart(2, '0') + ':00–' + String(h + 1).padStart(2, '0') + ':00'], [(o || 'Середнє по регіонах') + ':', vals[h].toFixed(1) + '% споживачів']].concat(o ? [['середнє по регіонах:', avg[h].toFixed(1) + '%']] : []), W, H))
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('hoursm', (el) => {
+    const D = dash.data('hourly'), T = dash.data('totals');
+    el.replaceChildren();
+    if (D.status !== 'ok' || T.status !== 'ok') return;
+    const own = [...T.data].sort((a, b) => ((b.obl_days >= 3) - (a.obl_days >= 3)) || (b.est_h - a.est_h));
+    const get = (name) => d3.range(24).map((h) => (D.data.find((r) => r.oblast === name && r.hour === h) || {pct: 0}).pct);
+    const avg = get('Середнє по регіонах');
+    for (const r of own) {
+      const card = document.createElement('button'); card.type = 'button'; card.className = 'mini' + (r.oblast === selected() ? ' on' : '');
+      card.onclick = () => setSel(r.oblast);
+      const t = document.createElement('span'); t.className = 'mt'; t.textContent = r.oblast;
+      const s = document.createElement('span'); s.className = 'ms'; s.textContent = r.obl_days >= 3 ? 'графік обленерго, ' + r.obl_days + ' дн.' : 'загальний графік Укренерго';
+      const box = document.createElement('div'); box.className = 'mbox';
+      card.append(t, s, box); el.append(card);
+      const W = box.clientWidth || 160, H = 90;
+      const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', r.oblast + ': частка без світла за годиною доби');
+      hourBars(svg, W, H, {l: 2, r: 2, t: 4, b: 16}, get(r.oblast), avg, false);
+    }
+  });
+
+  dash.draw('seasons', (el) => {
+    const S = dash.data('seasons');
+    if (S.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (S.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    const ss = [...new Set(S.data.map((r) => r.season))];
+    const W = el.clientWidth, H = 300, m = {l: 44, r: 70, t: 10, b: 26};
+    const x = d3.scaleLinear().domain([0, 242]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(S.data, (r) => r.cum_h) || 1]).nice().range([H - m.b, m.t]);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Накопичені години без світла з 1 жовтня по сезонах');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => v);
+    const months = [['жов', 0], ['лис', 31], ['гру', 61], ['січ', 92], ['лют', 123], ['бер', 151], ['кві', 182], ['тра', 212]];
+    svg.append('g').selectAll('text').data(months.filter((mm, i) => W > 520 || i % 2 === 0)).join('text').attr('x', (mm) => x(mm[1])).attr('y', H - 8).text((mm) => mm[0]);
+    const colr = (s, i) => (i === ss.length - 1 ? dash.colors[0] : i === ss.length - 2 ? dash.colors[3] || dash.colors[1] : 'var(--cds-chart-muted)');
+    const tip = mkTip(el);
+    ss.forEach((s, i) => {
+      const pts = S.data.filter((r) => r.season === s);
+      svg.append('path').datum(pts).attr('d', d3.line().x((r) => x(r.day)).y((r) => y(r.cum_h))).style('fill', 'none').style('stroke', colr(s, i)).style('stroke-width', i === ss.length - 1 ? 3 : 2);
+      const last = pts[pts.length - 1];
+      if (last) svg.append('text').attr('x', x(last.day) + 6).attr('y', y(last.cum_h) + 4).style('font-weight', i === ss.length - 1 ? 700 : null).text(s);
+    });
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const dd = Math.round(x.invert(d3.pointer(ev)[0]));
+        const lines = [['День сезону ' + (dd + 1)]];
+        ss.forEach((s) => { const r = S.data.find((q) => q.season === s && q.day === dd); if (r) lines.push([s + ' (' + r.date.slice(8, 10) + '.' + r.date.slice(5, 7) + '):', r.cum_h.toFixed(0) + ' год']); });
+        showTip(tip, el, ev, lines, W, H);
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('natk', (el) => { const A = dash.data('attack_curve'); el.textContent = A.status === 'ok' && A.data[0] ? String(A.data[0].n_attacks) : '—'; });
+
+  dash.draw('atk', (el) => {
+    const A = dash.data('attack_curve');
+    if (A.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (A.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    const W = el.clientWidth, H = 280, m = {l: 40, r: 16, t: 24, b: 28};
+    const x = d3.scaleLinear().domain([-3, 10]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(A.data, (r) => r.est_h) || 1]).nice().range([H - m.b, m.t]);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Години без світла до і після масованих атак');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => v);
+    svg.append('g').selectAll('text').data(d3.range(-3, 11).filter((k) => W > 520 || k % 2 === 0)).join('text').attr('x', (k) => x(k)).attr('y', H - 8).attr('text-anchor', 'middle').text((k) => (k > 0 ? '+' + k : k));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t - 10).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+    svg.append('text').attr('x', x(0) + 6).attr('y', H - m.b - 8).text('день атаки');
+    svg.append('path').datum(A.data).attr('d', d3.line().x((r) => x(r.k)).y((r) => y(r.est_h))).style('fill', 'none').style('stroke', 'var(--s3)').style('stroke-width', 2);
+    const tip = mkTip(el);
+    svg.append('g').selectAll('circle').data(A.data).join('circle').attr('cx', (r) => x(r.k)).attr('cy', (r) => y(r.est_h)).attr('r', 5).style('fill', 'var(--s3)').style('stroke', 'var(--color-bg)').style('stroke-width', 2)
+      .on('pointerenter pointermove', (ev, r) => showTip(tip, el, ev, [[r.k === 0 ? 'День атаки' : (r.k > 0 ? r.k + ' дн. після атаки' : -r.k + ' дн. до атаки')], ['Без світла в середньому:', r.est_h.toFixed(1) + ' год за добу']], W, H))
+      .on('pointerleave', () => { tip.hidden = true; });
+    const pk = A.data.reduce((a, b) => (b.est_h > a.est_h ? b : a), A.data[0]);
+    if (pk) svg.append('text').attr('x', x(pk.k)).attr('y', y(pk.est_h) - 10).attr('text-anchor', 'middle').style('font-weight', 700).text(pk.est_h.toFixed(1) + ' год');
+  });
+
+  dash.draw('dumbbell', (el) => {
+    const A = dash.data('attack_obl');
+    if (A.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (A.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    if (!A.data.length) { el.textContent = 'За цей період замало днів з обстрілами.'; return; }
+    const W = el.clientWidth, narrow = W < 520, left = narrow ? 104 : 140, rh = 22, top = 8, H = top + A.data.length * rh + 24, o = selected();
+    const x = d3.scaleLinear().domain([0, d3.max(A.data, (r) => Math.max(r.attack_h, r.other_h)) || 1]).nice().range([left, W - 54]);
+    el.replaceChildren(); el.style.minHeight = H + 'px';
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Години без світла в дні обстрілів і в інші дні по областях');
+    svg.append('g').selectAll('text').data(x.ticks(4)).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').text((v) => v + ' год');
+    const tip = mkTip(el);
+    const g = svg.append('g').selectAll('g').data(A.data).join('g').attr('transform', (r, i) => 'translate(0,' + (top + i * rh + rh / 2) + ')')
+      .on('pointerenter pointermove', (ev, r) => showTip(tip, el, ev, [[r.oblast], ['дні обстрілів і наступні (' + r.attack_days + '):', r.attack_h.toFixed(1) + ' год/добу'], ['інші дні:', r.other_h.toFixed(1) + ' год/добу']], W, H))
+      .on('pointerleave', () => { tip.hidden = true; }).on('click', (ev, r) => setSel(r.oblast)).style('cursor', 'pointer');
+    g.append('text').attr('x', left - 8).attr('y', 4).attr('text-anchor', 'end').style('font-weight', (r) => (r.oblast === o ? 700 : null)).text((r) => (narrow ? r.oblast.replace('ська', '.').replace('цька', 'ц.') : r.oblast));
+    g.append('line').attr('x1', (r) => x(Math.min(r.attack_h, r.other_h))).attr('x2', (r) => x(Math.max(r.attack_h, r.other_h))).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(r.other_h)).attr('r', 5).style('fill', 'var(--s1)').style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(r.attack_h)).attr('r', 6).style('fill', 'var(--s3)').style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('text').attr('x', W - 4).attr('y', 4).attr('text-anchor', 'end').text((r) => (r.attack_h - r.other_h >= 0 ? '+' : '') + (r.attack_h - r.other_h).toFixed(1));
+  });
+
+  dash.draw('valid', (el) => {
+    const V = dash.data('validation_series');
+    if (V.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (V.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    if (V.data.length < 2) { el.textContent = 'Для цього періоду замало даних IODA (вони є з травня 2024).'; return; }
+    const W = el.clientWidth, H = 280, m = {l: 44, r: 12, t: 12, b: 26};
+    const P = V.data.map((r) => r.period), g = P[0].length === 7 ? 'month' : 'day';
+    const x = d3.scalePoint().domain(P).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(V.data, (r) => Math.max(r.est_h, r.ioda_h)) || 1]).nice().range([H - m.b, m.t]);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Оцінка годин без світла проти годин втраченої зв\'язності IODA');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => v);
+    const step = Math.max(1, Math.ceil(52 / Math.max(1, x.step())));
+    svg.append('g').selectAll('text').data(P.filter((p, i) => i % step === 0 && x(p) + 44 <= W)).join('text').attr('x', (p) => x(p)).attr('y', H - 8).text((p) => lab(p, g));
+    for (const [f, c] of [['ioda_h', 'var(--s4)'], ['est_h', 'var(--s1)']]) svg.append('path').datum(V.data).attr('d', d3.line().x((r) => x(r.period)).y((r) => y(r[f]))).style('fill', 'none').style('stroke', c).style('stroke-width', 2);
+    const tip = mkTip(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const px = d3.pointer(ev)[0], i = Math.max(0, Math.min(P.length - 1, Math.round((px - m.l) / Math.max(1e-6, x.step())))), r = V.data[i];
+        showTip(tip, el, ev, [[longLab(r.period, P[0].length === 7 ? 'month' : (dash.params().grain === 'week' ? 'week' : 'day'))], ['Оцінка:', r.est_h.toFixed(1) + ' год'], ['IODA:', r.ioda_h.toFixed(1) + ' год']], W, H);
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('rbar', (el) => {
+    const R = dash.data('validation_r');
+    if (R.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (R.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    if (!R.data.length) { el.textContent = 'Для цього періоду замало даних.'; return; }
+    const W = el.clientWidth, narrow = W < 520, left = narrow ? 104 : 140, rh = 22, H = R.data.length * rh + 26, o = selected();
+    const x = d3.scaleLinear().domain([0, 1]).range([left, W - 44]);
+    el.replaceChildren(); el.style.minHeight = H + 'px';
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Кореляція оцінки з IODA по областях');
+    svg.append('g').selectAll('text').data([0, 0.5, 1]).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').text((v) => String(v).replace('.', ','));
+    const gg = svg.append('g').selectAll('g').data(R.data).join('g').attr('transform', (r, i) => 'translate(0,' + (i * rh + 4) + ')').style('cursor', 'pointer').on('click', (ev, r) => setSel(r.oblast));
+    gg.append('text').attr('x', left - 8).attr('y', rh / 2 + 2).attr('text-anchor', 'end').style('font-weight', (r) => (r.oblast === o ? 700 : null)).text((r) => (narrow ? r.oblast.replace('ська', '.').replace('цька', 'ц.') : r.oblast));
+    gg.append('rect').attr('x', left).attr('y', 3).attr('height', rh - 8).attr('width', (r) => Math.max(1, x(Math.max(0, r.r)) - left)).attr('rx', 3).style('fill', 'var(--s4)');
+    gg.append('text').attr('x', (r) => x(Math.max(0, r.r)) + 6).attr('y', rh / 2 + 2).text((r) => r.r.toFixed(2).replace('.', ','));
+  });
+
+  document.querySelectorAll('[data-day]').forEach((b) => {
+    b.setAttribute('aria-pressed', String((dash.params().day || 'today') === b.dataset.day));
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-day]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      dash.setParams({day: b.dataset.day});
+    });
+  });
+  const setDay = (t, today) => {
+    const v = t === today ? 'today' : t;
+    document.querySelectorAll('[data-day]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.day === v)));
+    dash.setParams({day: v});
+  };
+  document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+    const S = dash.data('day_summary');
+    if (S.status !== 'ok' || !S.data[0] || !S.data[0].date) return;
+    const d = S.data[0].date, today = S.data[0].today;
+    const t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) + (+b.dataset.step) * 864e5).toISOString().slice(0, 10);
+    if (t <= today && t >= '2022-10-01') setDay(t, today);
+  }));
+  document.querySelectorAll('#daypick').forEach((el) => el.addEventListener('change', () => {
+    const S = dash.data('day_summary');
+    if (el.value && el.validity.valid && S.status === 'ok' && S.data[0]) setDay(el.value, S.data[0].today);
+  }));
+  dash.draw('daypick', (el) => {
+    const S = dash.data('day_summary');
+    if (S.status !== 'ok' || !S.data[0]) return;
+    el.max = S.data[0].today;
+    if (document.activeElement !== el) el.value = S.data[0].date;
+  });
+
+  const kyivTime = (t) => (t ? new Date(t).toLocaleString('uk-UA', {timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '—');
+
+  dash.draw('dayasof', (el) => { const S = dash.data('day_summary'); el.textContent = S.status === 'ok' && S.data[0] ? kyivTime(S.data[0].as_of) : '—'; });
+
+  const h1 = (v) => (+v || 0).toFixed(1).replace('.', ',');
+  const oblN = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'область' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'області' : 'областей');
+  const dayLabel = (r) => {
+    const d = r.date.slice(8, 10) + '.' + r.date.slice(5, 7);
+    const yd = new Date(Date.parse(r.today + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    return r.date === r.today ? 'Сьогодні, ' + d : r.date === yd ? 'Вчора, ' + d : d + '.' + r.date.slice(0, 4);
+  };
+
+  dash.draw('daykpi', (el) => {
+    const S = dash.data('day_summary');
+    el.replaceChildren();
+    if (S.status !== 'ok' || !S.data[0]) return;
+    const r = S.data[0];
+    const nEm = r.emergency ? r.emergency.split(', ').filter(Boolean).length : 0;
+    const nAt = r.attacked ? r.attacked.split(', ').filter(Boolean).length : 0;
+    const W = dash.data('week_view'), w = W.status === 'ok' && W.data[0] ? W.data[0] : null;
+    const sg = (x) => (x > 0 ? '+' : x < 0 ? '−' : '±') + h1(Math.abs(x));
+    let avgNote = dayLabel(r);
+    if (w && w.avg_y != null) avgNote += ' · ' + sg(r.avg_h - w.avg_y) + ' год проти вчора';
+    if (w && w.avg_m7 != null) avgNote += ' · за 7 днів до того в середньому ' + h1(w.avg_m7);
+    let worstNote = r.worst_h ? r.worst_oblast : 'відключень за графіками не було';
+    const wo = w && r.worst_h ? w.obl.find((x) => x.oblast === r.worst_oblast) : null;
+    if (wo && wo.delta != null) worstNote += ' · ' + sg(wo.delta) + ' год до свого середнього за тиждень';
+    const items = [
+      ['Середнє по областях', h1(r.avg_h), 'год', avgNote, false],
+      ['Найдовше без світла', h1(r.worst_h), 'год', worstNote, false],
+      ['Аварійні відключення', String(nEm), oblN(nEm), nAt ? 'знеструмлення від обстрілів: ' + nAt + ' ' + oblN(nAt) : 'про обстріли енергетики не повідомляли', nEm > 0],
+      ['Графік переписували понад 3 рази', String(r.changed_many), oblN(r.changed_many), 'за реальними графіками обленерго', false],
+    ];
+    for (const [l, v, u, n, alert] of items) {
+      const k = document.createElement('div'); k.className = 'kpi' + (alert ? ' alert' : '');
+      const a = document.createElement('span'); a.className = 'kl'; a.textContent = l;
+      const b = document.createElement('span'); b.className = 'kv'; b.textContent = v;
+      const s = document.createElement('small'); s.textContent = u; b.append(s);
+      const c = document.createElement('span'); c.className = 'kn'; c.textContent = n;
+      k.append(a, b, c); el.append(k);
+    }
+  });
+
+  dash.draw('week', (el) => {
+    const W = dash.data('week_view');
+    el.replaceChildren();
+    if (W.status !== 'ok' || !W.data[0]) return;
+    const w = W.data[0], o = selected(), dm = (d) => d.slice(8, 10) + '.' + d.slice(5, 7);
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    // 1) national average for 15 days, the chosen day highlighted
+    const box = mk('div', 'wk-box');
+    box.append(mk('h3', null, 'Середнє по областях за 2 тижні'));
+    const ch = mk('div', 'wk-ch'); ch.setAttribute('role', 'img');
+    ch.setAttribute('aria-label', 'Середні години без світла по днях: ' + w.series.map((s) => dm(s.date) + ' — ' + (s.avg == null ? 'немає даних' : h1(s.avg))).join('; '));
+    const mx = Math.max(1, ...w.series.map((s) => s.avg || 0));
+    w.series.forEach((s, i) => {
+      const b = mk('span', 'wk-b' + (i === w.series.length - 1 ? ' on' : '') + (s.avg == null ? ' na' : ''));
+      b.style.height = (s.avg == null ? 4 : Math.max(4, Math.round(100 * s.avg / mx))) + '%';
+      b.title = dm(s.date) + ': ' + (s.avg == null ? 'немає даних' : h1(s.avg) + ' год');
+      if (i === w.series.length - 1 || s.avg === Math.max(...w.series.map((x) => x.avg || 0))) { const v = mk('i', null, s.avg == null ? '' : h1(s.avg)); b.append(v); }
+      ch.append(b);
+    });
+    const ax = mk('div', 'wk-ax'); ax.append(mk('span', null, dm(w.series[0].date)), mk('span', null, dm(w.day)));
+    box.append(ch, ax);
+    // 2) regions that are worse / better than their own previous 7 days
+    const list = (title, arr, cls) => {
+      const b = mk('div', 'rk wk-l');
+      b.append(mk('h3', null, title));
+      if (!arr.length) { b.append(mk('p', 'diff', 'Помітних змін немає (менше ніж на 1 год).')); return b; }
+      const ol = mk('ol');
+      for (const r of arr) {
+        const bt = mk('button', r.oblast === o ? 'on' : null); bt.type = 'button'; bt.onclick = () => setSel(r.oblast);
+        bt.setAttribute('aria-pressed', String(r.oblast === o));
+        bt.append(mk('span', 'nm', r.oblast), mk('span', 'wk-was', h1(r.m7) + ' → ' + h1(r.now)), mk('span', 'v ' + cls, (r.delta > 0 ? '+' : '−') + h1(Math.abs(r.delta))));
+        const li = mk('li'); li.append(bt); ol.append(li);
+      }
+      b.append(ol); return b;
+    };
+    const ok = w.obl.filter((r) => r.delta != null);
+    const worse = ok.filter((r) => r.delta >= 1).sort((a, b) => b.delta - a.delta).slice(0, 4);
+    const better = ok.filter((r) => r.delta <= -1).sort((a, b) => a.delta - b.delta).slice(0, 4);
+    el.append(box, list('Гірше, ніж за попередній тиждень', worse, 'up'), list('Краще, ніж за попередній тиждень', better, 'down'));
+    el.append(mk('p', 'diff wk-n', 'Години обраного дня проти середнього цієї ж області за 7 днів до нього. Клік по області обирає її.'));
+  });
+
+  dash.draw('qtable', (tb) => {
+    const Q = dash.data('qcheck');
+    tb.replaceChildren();
+    if (Q.status === 'error') { const c = tb.insertRow().insertCell(); c.colSpan = 7; c.textContent = 'Не вдалося завантажити перевірку черг.'; return; }
+    if (Q.status !== 'ok') return;
+    const order = {'розбіжність': 0, 'частина черг без даних': 1, 'збігається': 2, 'офіційний перелік не прочитано': 3, 'немає даних в архіві': 4};
+    const gap = (r) => (r.archive_h != null && r.official_h != null ? Math.abs(r.archive_h - r.official_h) : 0);
+    const rows = [...Q.data].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || gap(b) - gap(a) || a.oblast.localeCompare(b.oblast, 'uk'));
+    const L = ['Область', 'Черг в архіві', 'Враховано', 'За сайтом обленерго', 'Стан', 'Год. за добу: архів / обленерго', 'Не враховано'];
+    for (const r of rows) {
+      const tr = tb.insertRow();
+      const cell = (i, txt) => { const c = tr.insertCell(); c.dataset.l = L[i]; c.textContent = txt; return c; };
+      cell(0, r.oblast);
+      cell(1, r.archive_n ? String(r.archive_n) : '—');
+      cell(2, r.archive_n ? String(r.used_n) : '—');
+      const oc = cell(3, '');
+      if (r.official_n != null) {
+        const a = document.createElement('a'); a.href = r.official_source; a.textContent = r.official_n + ' черг'; a.rel = 'noopener'; oc.append(a);
+        if (r.missing_in_archive) {
+          const m = r.missing_in_archive.split(', ');
+          oc.append(' (в архіві бракує ' + m.length + ': ' + (m.length > 4 ? m[0] + ' … ' + m[m.length - 1] : m.join(', ')) + ')');
+        }
+        if (r.not_in_official) oc.append(' (зайві в архіві: ' + r.not_in_official + ')');
+      } else oc.textContent = '—';
+      const st = cell(4, r.status); st.className = 'qs ' + (r.status === 'збігається' ? 'ok' : r.status === 'розбіжність' || r.status === 'частина черг без даних' ? 'bad' : 'na');
+      const hc = cell(5, '');
+      if (r.official_h != null) {
+        hc.append((r.archive_h != null ? h1(r.archive_h) : '—') + ' / ');
+        const a = document.createElement('a'); a.href = r.hours_source; a.rel = 'noopener'; a.textContent = h1(r.official_h); hc.append(a);
+        if (gap(r) >= 1) { const w = document.createElement('b'); w.className = 'qgap'; w.textContent = ' Δ ' + h1(gap(r)); hc.append(w); }
+        if (r.hours_update) hc.title = 'Дані обленерго оновлено ' + r.hours_update;
+      } else hc.textContent = '—';
+      cell(6, r.excluded || '—').className = 'qx';
+    }
+  });
+
+  dash.draw('daysum', (el) => {
+    const S = dash.data('day_summary');
+    el.replaceChildren();
+    if (S.status !== 'ok' || !S.data[0]) return;
+    const r = S.data[0];
+    const b = (t) => { const x = document.createElement('b'); x.textContent = t; return x; };
+    if (r.emergency) el.append(b('Аварійні відключення: '), r.emergency + '. ');
+    else el.append('Аварійних відключень Укренерго не повідомляло. ');
+    if (r.attacked) el.append(b('Знеструмлення від обстрілів: '), r.attacked + '.');
+  });
+
+  dash.draw('dayramp', (el) => {
+    const r2 = ramp2();
+    el.replaceChildren();
+    const i = document.createElement('i'); i.style.background = 'linear-gradient(90deg,' + r2[0] + ',' + r2[1] + ')';
+    el.append('частка без світла: 0%', i, '100%');
+  });
+
+  dash.draw('maplist', (el) => {
+    const T = dash.data('totals');
+    el.replaceChildren();
+    if (T.status !== 'ok' || !T.data.length) return;
+    const rows = T.data.filter((r) => !NODATA.has(r.oblast) && r.oblast !== 'Не уточнено').sort((a, b) => b.est_h - a.est_h);
+    const mx = rows[0].est_h || 1, mn = Math.min(rows[rows.length - 1].est_h, mx * 0.6), r2 = ramp2(), o = selected();
+    const col = d3.scaleSequential(d3.interpolateRgb(r2[0], r2[1])).domain([mn, mx]);
+    const avg = rows.reduce((t, r) => t + r.est_h, 0) / rows.length;
+    const block = (title, list) => {
+      const box = document.createElement('div');
+      const h = document.createElement('h3'); h.textContent = title;
+      const ol = document.createElement('ol');
+      for (const r of list) {
+        const li = document.createElement('li');
+        const bt = document.createElement('button'); bt.type = 'button'; if (r.oblast === o) bt.className = 'on';
+        bt.setAttribute('aria-pressed', String(r.oblast === o));
+        bt.onclick = () => setSel(r.oblast);
+        const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.oblast;
+        const tr = document.createElement('span'); tr.className = 'tr';
+        const i = document.createElement('i'); i.style.width = Math.max(2, Math.round(100 * r.est_h / mx)) + '%'; i.style.setProperty('--rk-c', col(r.est_h)); tr.append(i);
+        const v = document.createElement('span'); v.className = 'v'; v.textContent = Math.round(r.est_h).toLocaleString('uk-UA');
+        bt.append(nm, tr, v); li.append(bt); ol.append(li);
+      }
+      box.append(h, ol); return box;
+    };
+    const n = Math.min(5, Math.floor(rows.length / 2));
+    const note = document.createElement('p'); note.className = 'diff';
+    note.textContent = 'Години без світла на середнього споживача. У середньому по ' + rows.length + ' регіонах — ' + Math.round(avg).toLocaleString('uk-UA') + ' год; у першої області годин у ' + (rows[0].est_h / Math.max(1, rows[rows.length - 1].est_h)).toFixed(1).replace('.', ',') + ' раза більше, ніж в останньої.';
+    el.append(block('Найдовше без світла', rows.slice(0, n)), block('Найменше', rows.slice(-n)), note);
+  });
+
+  dash.draw('daygrid', (el) => {
+    const R = dash.data('day_rows');
+    if (R.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (R.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    if (!R.data.length) { el.textContent = 'За цей день даних немає.'; return; }
+    const rows = R.data, o = selected();
+    const W = el.clientWidth, narrow = W < 560, left = narrow ? 100 : 150, rightW = narrow ? 104 : 262, top = 22, rh = 24, H = top + rows.length * rh + 8;
+    const sw = W - left - rightW - 8, cw = sw / 24, r2 = ramp2();
+    const col = (p) => (p <= 0 ? 'var(--cds-chart-grid)' : d3.interpolateRgb(r2[0], r2[1])(Math.min(1, p / 100)));
+    el.replaceChildren(); el.style.minHeight = H + 'px';
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Графіки відключень по областях на обраний день, по годинах');
+    svg.append('g').selectAll('text').data(d3.range(0, 25, narrow ? 6 : 3)).join('text').attr('x', (h) => left + h * cw).attr('y', 14).attr('text-anchor', (h) => (h === 24 ? 'end' : h === 0 ? 'start' : 'middle')).text((h) => String(h).padStart(2, '0'));
+    const now = new Date(), kh = +now.toLocaleString('en-GB', {timeZone: 'Europe/Kyiv', hour: '2-digit', hour12: false}) + now.getMinutes() / 60;
+    const tip = mkTip(el);
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => 'translate(0,' + (top + i * rh) + ')').style('cursor', 'pointer').on('click', (ev, r) => setSel(r.oblast));
+    g.append('text').attr('x', left - 8).attr('y', rh / 2 + 3).attr('text-anchor', 'end').style('font-weight', (r) => (r.oblast === o ? 700 : null)).text((r) => (narrow ? r.oblast.replace('ська', '.').replace('цька', 'ц.').replace('Дніпропетров.', 'Дніпропетр.') : r.oblast));
+    g.each(function (r) {
+      const p = String(r.hours_pct || '').split(',').map(Number);
+      d3.select(this).selectAll('rect').data(d3.range(24)).join('rect').attr('x', (h) => left + h * cw).attr('y', 2).attr('width', Math.max(1, cw - 1)).attr('height', rh - 6).attr('rx', 2)
+        .style('fill', (h) => (p.length === 24 ? col(p[h]) : 'var(--cds-chart-grid)'))
+        .on('pointerenter pointermove', (ev, h) => showTip(tip, el, ev, [[r.oblast + ', ' + String(h).padStart(2, '0') + ':00–' + String(h + 1).padStart(2, '0') + ':00'],
+          ['без світла:', (p.length === 24 ? p[h] : 0) + '% споживачів'], ['за добу:', r.hours_h.toFixed(1) + ' год (' + r.source + ')'],
+          ['версій графіка:', String(r.versions || '—')], ['перша версія:', r.first_h == null ? '—' : r.first_h.toFixed(1) + ' год'],
+          ['остання зміна:', kyivTime(r.last_change)], ['аварійні відключення:', r.emerg_h ? r.emerg_h + ' год' : 'ні'], ['знеструмлення від обстрілів:', r.attack ? 'так' : 'ні']], W, H))
+        .on('pointerleave', () => { tip.hidden = true; });
+    });
+    if (rows[0] && rows[0].date === rows[0].today && kh >= 0 && kh < 24) {
+      svg.append('line').attr('x1', left + kh * cw).attr('x2', left + kh * cw).attr('y1', top - 4).attr('y2', H - 6).style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+      svg.append('text').attr('x', left + kh * cw + 4).attr('y', H - 2).style('fill', 'var(--color-fg)').style('font-size', '11px').text('зараз');
+    }
+    const rx = W - rightW + 6;
+    g.append('text').attr('x', rx).attr('y', rh / 2 + 3).style('fill', 'var(--color-fg)').style('font-weight', 600).style('font-variant-numeric', 'tabular-nums')
+      .text((r) => r.hours_h.toFixed(1).replace('.', ',') + ' год');
+    if (!narrow) {
+      const zm = (n) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'зміна' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'зміни' : 'змін');
+      g.append('text').attr('x', rx + 62).attr('y', rh / 2 + 3).text((r) => (r.versions > 1 ? zm(r.versions - 1) : r.source === 'оцінка' ? 'оцінка' : ''));
+      g.append('text').attr('class', 'badge').attr('x', rx + 124).attr('y', rh / 2 + 3).style('fill', 'var(--s3)')
+        .text((r) => [r.emerg_h ? 'аварійні' : '', r.attack ? 'обстріл' : ''].filter(Boolean).join(' · '));
+    } else {
+      g.append('text').attr('class', 'badge').attr('x', W - 2).attr('text-anchor', 'end').attr('y', rh / 2 + 3).style('fill', 'var(--s3)').text((r) => (r.emerg_h ? 'авар.' : r.attack ? 'обстр.' : ''));
+    }
+  });
+
+  dash.draw('nsvb', (el) => { const M = dash.data('svb_meta'); el.textContent = M.status === 'ok' && M.data[0] ? String(M.data[0].sensors) : '—'; });
+
+  dash.draw('svbcmp', (el) => {
+    const C = dash.data('svb_cmp');
+    if (C.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (C.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    if (!C.data.length) { el.textContent = 'Вимірів ще замало.'; return; }
+    const W = el.clientWidth, narrow = W < 520, left = narrow ? 104 : 150, rh = 24, H = C.data.length * rh + 28, o = selected();
+    const mx = d3.max(C.data, (r) => Math.max(r.measured_h, r.schedule_h || 0, r.est_h)) || 1;
+    const x = d3.scaleLinear().domain([0, mx]).nice().range([left, W - 12]);
+    el.replaceChildren(); el.style.minHeight = H + 'px';
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Виміряні, заплановані й оцінені години без світла по областях');
+    svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 4).attr('y2', H - 22).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').text((v) => v + ' год');
+    const tip = mkTip(el);
+    const g = svg.append('g').selectAll('g').data(C.data).join('g').attr('transform', (r, i) => 'translate(0,' + (8 + i * rh + rh / 2) + ')').style('cursor', 'pointer')
+      .on('click', (ev, r) => setSel(r.oblast))
+      .on('pointerenter pointermove', (ev, r) => showTip(tip, el, ev, [[r.oblast + ' (' + r.days + ' дн., до ' + r.sensors + ' датчиків)'], ['виміряно:', r.measured_h.toFixed(1) + ' год/добу'], ['за графіком:', r.schedule_h == null ? 'немає' : r.schedule_h.toFixed(1) + ' год/добу'], ['оцінка:', r.est_h.toFixed(1) + ' год/добу']], W, H))
+      .on('pointerleave', () => { tip.hidden = true; });
+    g.append('text').attr('x', left - 8).attr('y', 4).attr('text-anchor', 'end').style('font-weight', (r) => (r.oblast === o ? 700 : null)).text((r) => (narrow ? r.oblast.replace('ська', '.').replace('цька', 'ц.') : r.oblast));
+    g.append('line').attr('x1', (r) => x(Math.min(r.measured_h, r.est_h, r.schedule_h ?? r.est_h))).attr('x2', (r) => x(Math.max(r.measured_h, r.est_h, r.schedule_h ?? r.est_h))).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(r.est_h)).attr('r', 5).style('fill', 'var(--s4)').style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.filter((r) => r.schedule_h != null).append('circle').attr('cx', (r) => x(r.schedule_h)).attr('r', 5).style('fill', 'var(--s1)').style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(r.measured_h)).attr('r', 6.5).style('fill', 'var(--s3)').style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+  });
+
+  dash.draw('nver', (el) => { const H = dash.data('hist_count'); el.textContent = H.status === 'ok' && H.data[0] ? H.data[0].versions.toLocaleString('uk-UA') : '—'; });
+
+  dash.draw('realgrid', (el) => {
+    const S = dash.data('sched_days');
+    if (S.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; return; }
+    if (S.status !== 'ok') return;
+    el.classList.remove('dash-skeleton');
+    const rows = S.data;
+    if (!rows.length) { el.textContent = 'Даних ще немає.'; return; }
+    const dates = [...new Set(rows.map((r) => r.date))].sort();
+    const tot = d3.rollup(rows, (v) => d3.sum(v, (r) => +r.final_h), (r) => r.oblast);
+    const chg = d3.rollup(rows, (v) => d3.mean(v, (r) => +r.versions - 1), (r) => r.oblast);
+    const order = d3.sort([...tot.keys()], (o) => -tot.get(o));
+    const cell = new Map(rows.map((r) => [r.date + '|' + r.oblast, r]));
+    const W = el.clientWidth, narrow = W < 520, right = 52, left = narrow ? 104 : 150, top = 22, rh = narrow ? 20 : 22, H = top + order.length * rh + 8, o = selected();
+    const cw = Math.max(1, (W - left - right - 6) / dates.length);
+    const vals = rows.map((r) => +r.final_h).filter((v) => v > 0), r2 = ramp2();
+    const steps = d3.range(7).map((i) => d3.interpolateRgb(r2[0], r2[1])(i / 6));
+    const q = d3.scaleQuantile().domain(vals.length ? vals : [0, 1]).range(d3.range(7));
+    el.replaceChildren(); el.style.minHeight = H + 'px';
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Реальні графіки: години без світла і кількість змін графіка по областях і днях');
+    const short = (s) => narrow ? s.replace('ська', '.').replace('цька', 'ц.').replace('Дніпропетров.', 'Дніпропетр.') : s;
+    svg.append('g').selectAll('text').data(order).join('text').attr('x', left - 8).attr('y', (s, i) => top + i * rh + rh / 2 + 4).attr('text-anchor', 'end')
+      .style('font-weight', (s) => (s === o ? 700 : null)).style('cursor', 'pointer').text(short).on('click', (ev, s) => setSel(s));
+    const step = Math.max(1, Math.ceil(40 / cw));
+    svg.append('g').selectAll('text').data(dates.filter((d, i) => i % step === 0 && left + i * cw + 36 <= W - right)).join('text')
+      .attr('x', (d) => left + dates.indexOf(d) * cw).attr('y', 14).text((d) => d.slice(8, 10) + '.' + d.slice(5, 7));
+    svg.append('text').attr('x', W - 2).attr('y', 14).attr('text-anchor', 'end').text('змін/добу');
+    const tip = mkTip(el);
+    const data = order.flatMap((s, i) => dates.map((d, j) => ({s, i, d, j, r: cell.get(d + '|' + s)})));
+    const g = svg.append('g');
+    g.selectAll('rect').data(data).join('rect').attr('x', (c) => left + c.j * cw).attr('y', (c) => top + c.i * rh).attr('width', Math.max(0.6, cw - 1)).attr('height', rh - 2).attr('rx', cw > 8 ? 2 : 0)
+      .style('fill', (c) => (!c.r ? 'transparent' : +c.r.final_h > 0 ? steps[q(+c.r.final_h)] : 'var(--cds-chart-grid)'))
+      .style('stroke', (c) => (c.r ? null : 'var(--cds-chart-grid)')).style('stroke-dasharray', (c) => (c.r ? null : '2 2'))
+      .on('pointerenter pointermove', (ev, c) => {
+        if (!c.r) { showTip(tip, el, ev, [[c.s + ', ' + c.d.slice(8, 10) + '.' + c.d.slice(5, 7)], ['Графіка в архіві немає', '']], W, H); return; }
+        const r = c.r, kyiv = (t) => new Date(t).toLocaleString('uk-UA', {timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+        showTip(tip, el, ev, [[c.s + ', ' + c.d.slice(8, 10) + '.' + c.d.slice(5, 7)], ['Остаточний графік:', (+r.final_h).toFixed(1) + ' год без світла'],
+          ['перша версія:', (+r.first_h).toFixed(1) + ' год'], ['протягом дня:', (+r.min_h).toFixed(1) + '–' + (+r.max_h).toFixed(1) + ' год'],
+          ['версій графіка:', String(r.versions)], ['перша поява:', kyiv(r.first_seen)], ['остання зміна:', kyiv(r.last_change)]], W, H);
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    if (cw >= 16) g.selectAll('text').data(data.filter((c) => c.r && +c.r.versions > 1)).join('text').attr('class', 'in')
+      .attr('x', (c) => left + c.j * cw + (cw - 1) / 2).attr('y', (c) => top + c.i * rh + rh / 2 + 3).attr('text-anchor', 'middle')
+      .style('fill', (c) => ((q(+c.r.final_h) >= 4) !== dark() ? '#fff' : '#10233f')).text((c) => c.r.versions);
+    svg.append('g').selectAll('text').data(order).join('text').attr('x', W - 2).attr('y', (s, i) => top + i * rh + rh / 2 + 4).attr('text-anchor', 'end')
+      .style('font-variant-numeric', 'tabular-nums').style('fill', 'var(--color-fg)').text((s) => chg.get(s).toFixed(1).replace('.', ','));
+    const lg = document.createElement('div'); lg.className = 'ramp';
+    const a = document.createElement('span'), i2 = document.createElement('i'), b = document.createElement('span');
+    a.textContent = 'менше годин'; b.textContent = 'більше (до ' + Math.round(d3.max(vals) || 0) + ' год на добу)';
+    i2.style.background = 'linear-gradient(90deg,' + r2[0] + ',' + r2[1] + ')';
+    lg.append(a, i2, b); el.append(lg);
+  });
+
+  dash.draw('heat', (el) => {
+    const P = dash.data('periods');
+    if (P.status !== 'ok') { el.textContent = P.status === 'error' ? 'Не вдалося завантажити дані.' : ''; if (P.status === 'error') el.classList.remove('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    const rows = P.data.filter((r) => r.oblast !== 'Не уточнено');
+    if (!rows.length) { el.textContent = 'За цей період немає даних.'; return; }
+    const diff = (dash.params().heatmode || 'diff') === 'diff';
+    const g = rows[0].grain, cols = allPeriods(rows[0].start, rows[0].last, g);
+    const avg = d3.rollup(rows, (v) => d3.sum(v, (r) => r.est_h) / 24, (r) => r.period);
+    const cell = new Map(rows.map((r) => [r.period + '|' + r.oblast, r]));
+    const obl = [...new Set(rows.map((r) => r.oblast))];
+    const val = (o, c) => { const r = cell.get(c + '|' + o), e = r ? r.est_h : 0; return diff ? e - (avg.get(c) || 0) : e; };
+    const tot = new Map(obl.map((o) => [o, d3.sum(cols, (c) => val(o, c))]));
+    const order = d3.sort(obl, (o) => -tot.get(o));
+    const W = el.clientWidth, narrow = W < 520, right = 58;
+    const left = narrow ? 104 : 150, top = 22, rh = narrow ? 19 : 21, H = top + order.length * rh + 8;
+    const cw = Math.max(1, (W - left - right - 6) / cols.length);
+    const vals = order.flatMap((o) => cols.map((c) => val(o, c)));
+    const dk = dark();
+    let col;
+    if (diff) {
+      const m = d3.quantile(vals.map(Math.abs).sort(d3.ascending), 0.97) || 1;
+      const neg = dk ? '#4f8fe0' : '#2370cd', mid = dk ? '#3a3a3a' : '#eeeeee', pos = dk ? '#ef8a4a' : '#d9621d';
+      col = (v) => (v < 0 ? d3.interpolateRgb(mid, neg)(Math.min(1, -v / m)) : d3.interpolateRgb(mid, pos)(Math.min(1, v / m)));
+    } else {
+      const r2 = ramp2(), pos = vals.filter((v) => v > 0);
+      const q = d3.scaleQuantile().domain(pos.length ? pos : [0, 1]).range(d3.range(7).map((i) => d3.interpolateRgb(r2[0], r2[1])(i / 6)));
+      col = (v) => (v > 0 ? q(v) : 'var(--cds-chart-grid)');
+    }
+    el.replaceChildren();
+    el.style.minHeight = H + 'px';
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', diff ? 'Теплова карта: різниця годин без світла із середнім по регіонах' : 'Теплова карта: години без світла по регіонах і періодах');
+    const short = (o) => narrow ? o.replace('ська', '.').replace('цька', 'ц.').replace('Дніпропетров.', 'Дніпропетр.') : o;
+    svg.append('g').selectAll('text').data(order).join('text').attr('x', left - 8).attr('y', (o, i) => top + i * rh + rh / 2 + 4).attr('text-anchor', 'end')
+      .style('font-weight', (o) => (o === selected() ? 700 : null)).style('cursor', 'pointer').text(short).on('click', (ev, o) => setSel(o));
+    const step = Math.max(1, Math.ceil(46 / cw));
+    svg.append('g').selectAll('text').data(cols.filter((c, i) => i % step === 0 && left + i * cw + 44 <= W - right)).join('text')
+      .attr('x', (c) => left + cols.indexOf(c) * cw).attr('y', 14).text((c) => lab(c, g));
+    svg.append('text').attr('x', W - 2).attr('y', 14).attr('text-anchor', 'end').text(diff ? 'різниця' : 'усього');
+    const gap = cw > 4 ? 1 : 0;
+    const tip = mkTip(el);
+    svg.append('g').selectAll('rect').data(order.flatMap((o, i) => cols.map((c, j) => ({o, i, c, j, v: val(o, c), r: cell.get(c + '|' + o)})))).join('rect')
+      .attr('x', (d) => left + d.j * cw).attr('y', (d) => top + d.i * rh).attr('width', Math.max(0.6, cw - gap)).attr('height', rh - 2).attr('rx', cw > 8 ? 2 : 0)
+      .style('fill', (d) => col(d.v))
+      .on('pointerenter pointermove', (ev, d) => {
+        const r = d.r || {est_h: 0, plan_h: 0, unk_h: 0, emerg_h: 0, emerg_est_h: 0, attack_days: 0, obl_days: 0}, a = avg.get(d.c) || 0;
+        showTip(tip, el, ev, [[d.o + ', ' + longLab(d.c, g)], ['Оцінка без світла:', r.est_h.toFixed(1) + ' год'],
+          ['середнє по регіонах:', a.toFixed(1) + ' год'], ['різниця:', (r.est_h - a >= 0 ? '+' : '') + (r.est_h - a).toFixed(1) + ' год'],
+          ['аварійні відключення:', r.emerg_h.toFixed(1) + ' год'], ['дні з обстрілами енергетики:', String(r.attack_days)],
+          ['дні з графіком обленерго:', String(r.obl_days || 0)]], W, H);
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    svg.append('g').selectAll('text').data(order).join('text').attr('x', W - 2).attr('y', (o, i) => top + i * rh + rh / 2 + 4).attr('text-anchor', 'end')
+      .style('font-variant-numeric', 'tabular-nums').style('fill', 'var(--color-fg)')
+      .text((o) => { const t = tot.get(o); return (diff && t > 0 ? '+' : '') + Math.round(t).toLocaleString('uk-UA'); });
+    const lg = document.createElement('div'); lg.className = 'ramp';
+    const a = document.createElement('span'), i2 = document.createElement('i'), b = document.createElement('span');
+    if (diff) {
+      a.textContent = 'менше за середнє'; b.textContent = 'більше за середнє';
+      i2.style.background = 'linear-gradient(90deg,' + (dk ? '#4f8fe0,#3a3a3a,#ef8a4a' : '#2370cd,#eeeeee,#d9621d') + ')';
+    } else {
+      const r2 = ramp2(); a.textContent = 'менше годин'; b.textContent = 'більше (до ' + Math.round(d3.max(vals) || 0) + ' год)';
+      i2.style.background = 'linear-gradient(90deg,' + r2[0] + ',' + r2[1] + ')';
+    }
+    lg.append(a, i2, b); el.append(lg);
+  });
+
+  dash.draw('nat', (el) => {
+    const N = dash.data('national'), P = dash.data('periods');
+    if (N.status !== 'ok' || P.status !== 'ok') { if (N.status === 'error') { el.classList.remove('dash-skeleton'); el.textContent = 'Не вдалося завантажити дані.'; } return; }
+    el.classList.remove('dash-skeleton');
+    if (!P.data.length) { el.textContent = 'За цей період немає даних.'; return; }
+    const g = P.data[0].grain, cols = allPeriods(P.data[0].start, P.data[0].last, g);
+    const by = new Map(N.data.map((r) => [r.period, r]));
+    const W = el.clientWidth, H = 260, m = {l: 40, r: 8, t: 10, b: 24};
+    const x = d3.scaleBand().domain(cols).range([m.l, W - m.r]).paddingInner(cols.length > 60 ? 0 : 0.15);
+    const mx = d3.max(N.data, (r) => r.total_h) || 1;
+    const y = d3.scaleLinear().domain([0, mx]).nice().range([H - m.b, m.t]);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Середні години без світла по регіонах, за складовими');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => v);
+    const step = Math.max(1, Math.ceil(46 / x.step()));
+    svg.append('g').selectAll('text').data(cols.filter((c, i) => i % step === 0 && x(c) + 44 <= W)).join('text').attr('x', (c) => x(c)).attr('y', H - 6).text((c) => lab(c, g));
+    const keys = [['plan_h', 'var(--s1)'], ['unk_h', 'var(--s2)'], ['emerg_est_h', 'var(--s3)']];
+    const segs = cols.flatMap((c) => { let acc = 0; const r = by.get(c) || {}; return keys.map(([k, f]) => { const v = r[k] || 0; const s = {c, k, f, y0: acc, y1: acc + v}; acc += v; return s; }); }).filter((s) => s.y1 > s.y0);
+    svg.append('g').selectAll('rect').data(segs).join('rect').attr('x', (s) => x(s.c)).attr('width', Math.max(0.6, x.bandwidth()))
+      .attr('y', (s) => y(s.y1)).attr('height', (s) => Math.max(0, y(s.y0) - y(s.y1) - (x.bandwidth() > 6 ? 1 : 0))).style('fill', (s) => s.f)
+      .on('pointerenter pointermove', (ev, s) => {
+        const r = by.get(s.c) || {};
+        tip.replaceChildren();
+        const h = document.createElement('div'); h.style.fontWeight = '600'; h.textContent = longLab(s.c, g); tip.append(h);
+        [['Разом', r.total_h], ['Графіки, обсяг оголошено', r.plan_h], ['Графіки, обсяг не оголошено', r.unk_h], ['Аварійні', r.emerg_est_h]].forEach(([t, v]) => {
+          const p = document.createElement('div'); p.append(t + ': '); const b = document.createElement('b'); b.textContent = (v || 0).toFixed(1) + ' год'; p.append(b); tip.append(p);
+        });
+        tip.hidden = false;
+        const [px, py] = d3.pointer(ev, el);
+        tip.style.left = Math.min(Math.max(0, px + 12), W - tip.offsetWidth - 4) + 'px';
+        tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+  });
+
+  dash.draw('table', (tb) => {
+    const T = dash.data('totals');
+    tb.replaceChildren();
+    if (T.status !== 'ok') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.textContent = T.status === 'error' ? 'Не вдалося завантажити дані.' : 'Завантаження…'; return; }
+    const mx = d3.max(T.data, (r) => r.est_h) || 1;
+    for (const r of T.data) {
+      const tr = tb.insertRow(); tr.dataset.key = r.oblast; tr.tabIndex = 0;
+      if (r.oblast === selected()) tr.className = 'on';
+      tr.onclick = () => setSel(r.oblast); tr.onkeydown = (e) => { if (e.key === 'Enter') setSel(r.oblast); };
+      tr.insertCell().textContent = r.oblast;
+      const c = tr.insertCell(); const b = document.createElement('span'); b.className = 'bar'; b.style.width = Math.round(60 * r.est_h / mx) + 'px'; b.style.setProperty('--sw', 'var(--s1)'); c.append(b, fmt(r.est_h));
+      tr.insertCell().textContent = r.plan_range;
+      tr.insertCell().textContent = fmt(r.emerg_h);
+      tr.insertCell().textContent = String(r.attack_days);
+      tr.insertCell().textContent = r.obl_days ? String(r.obl_days) : '—';
+    }
+  });
+}
+</script>
